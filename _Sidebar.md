@@ -23,6 +23,7 @@
 **Advanced**
 - [[VPS Audit and Migration]]
 - [[Stack Validation]]
+- [[Data Anonymization]]
 - [[Debugging]]
 - [[Local Development]]
 
