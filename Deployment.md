@@ -1,5 +1,7 @@
 # Deployment
 
+Deploy and manage Docker stacks on VPS infrastructure. strut supports local deploys, full VPS release pipelines, dry-run previews, service profiles, and one-command rollback.
+
 ## Quick Deploy
 
 ```bash

@@ -1,5 +1,7 @@
 # Contributing
 
+How to set up a development environment, run tests, lint code, and submit pull requests to strut.
+
 ## Setup
 
 ```bash

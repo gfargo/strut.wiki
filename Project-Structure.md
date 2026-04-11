@@ -1,5 +1,7 @@
 # Project Structure
 
+How strut is organized on disk — the engine installation at `~/.strut/`, the user project layout, and what each module is responsible for.
+
 ## Engine (`~/.strut/`)
 
 ```

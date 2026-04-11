@@ -1,5 +1,7 @@
 # CLI Reference
 
+Complete reference for every strut command, flag, and subcommand. Each command supports `--help` for inline usage (e.g. `strut my-stack backup --help`).
+
 ```
 strut <stack> <command> [--env <env>] [options]
 ```

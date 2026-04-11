@@ -1,5 +1,7 @@
 # Code Conventions
 
+Standards for shell modules, function naming, error handling, configuration access, and testing patterns used across the strut codebase.
+
 ## Shell Modules (`lib/*.sh`)
 
 Every lib module must:

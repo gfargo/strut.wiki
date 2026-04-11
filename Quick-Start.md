@@ -1,5 +1,7 @@
 # Quick Start
 
+Get from zero to a deployed stack in four commands. This guide walks through initializing a project, scaffolding a stack, configuring it, and deploying to a VPS.
+
 ## 1. Initialize a Project
 
 ```bash

@@ -1,5 +1,7 @@
 # Installation
 
+Install strut on macOS or Linux with a single command. No build step — it's a pure bash application that clones from git and symlinks to your PATH.
+
 ## Quick Install
 
 ```bash
