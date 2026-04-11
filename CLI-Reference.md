@@ -70,10 +70,12 @@ All require: `strut <stack> <command> [--env <name>]`
 
 | Command | Description |
 |---------|-------------|
+| `validate` | Validate all config files against expected schemas |
 | `drift [detect\|report\|fix\|auto-fix\|history]` | Configuration drift detection |
 | `keys <subcommand>` | Key management (SSH, API, env, db, GitHub) |
 | `volumes [status\|init\|config]` | Volume management |
 | `domain <domain> <email> [--skip-ssl]` | Configure domain and SSL |
+| `rollback [--list] [--dry-run]` | Roll back to previous deploy snapshot |
 
 ### VPS Access
 

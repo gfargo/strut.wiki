@@ -52,7 +52,11 @@ All destructive operations support `--dry-run`:
 
 ```bash
 strut my-stack release --env prod --dry-run
+strut my-stack deploy --env prod --dry-run
 strut my-stack stop --env prod --dry-run
+strut my-stack backup postgres --env prod --dry-run
+strut my-stack rollback --env prod --dry-run
+strut my-stack domain example.com admin@example.com --env prod --dry-run
 ```
 
 This shows the execution plan without making any changes.
@@ -78,6 +82,18 @@ strut my-stack health --env prod --json       # Health checks
 strut my-stack status --env prod              # Container status
 strut my-stack logs my-service --tail 50 --env prod  # Recent logs
 ```
+
+## Rollback
+
+If a deploy goes wrong, roll back to the previous container images:
+
+```bash
+strut my-stack rollback --env prod              # Restore previous deploy
+strut my-stack rollback --env prod --list       # List available snapshots
+strut my-stack rollback --env prod --dry-run    # Preview rollback
+```
+
+Snapshots are saved automatically before each deploy. See [[Deploy Rollback]] for details.
 
 ## Migrations
 

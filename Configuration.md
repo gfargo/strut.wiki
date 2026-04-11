@@ -16,6 +16,12 @@ DEFAULT_ORG=my-org
 # Default git branch for VPS repo sync
 DEFAULT_BRANCH=main
 
+# Reverse proxy: nginx | caddy
+REVERSE_PROXY=nginx
+
+# Number of deploy rollback snapshots to keep
+ROLLBACK_RETENTION=5
+
 # Banner text in deploy/release output
 BANNER_TEXT=my-project
 ```
@@ -138,6 +144,17 @@ docker-compose.override.yml
 nginx/conf.d/ssl.conf
 tmp/*
 cache/*
+```
+
+### anonymize.conf
+
+PII anonymization rules for `sync-db --anonymize`. See [[Data Anonymization]] for details.
+
+```
+users.email=fake_email
+users.name=fake_name
+users.phone=null
+payments.card_number=mask
 ```
 
 ## Config Loading Order

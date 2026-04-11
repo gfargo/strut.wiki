@@ -2,6 +2,21 @@
 
 Validate and check the integrity of strut stacks — whether creating a new one or verifying an existing one is healthy.
 
+## Config Validation
+
+```bash
+strut my-stack validate --env prod
+```
+
+Checks all config files against expected schemas:
+- `strut.conf` — registry type, reverse proxy, branch name
+- `services.conf` — port ranges (1-65535), boolean DB flags, health paths
+- `volume.conf` — absolute paths, VOLUME_OWNERS format
+- `backup.conf` — boolean flags, numeric retention, cron expressions
+- `required_vars` — all listed vars present in env file
+
+Returns exit code 0 for valid, 1 for errors.
+
 ## Quick Validation (Existing Stack)
 
 ```bash

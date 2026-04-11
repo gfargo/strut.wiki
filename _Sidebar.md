@@ -13,6 +13,7 @@
 
 **Operations**
 - [[Deployment]]
+- [[Deploy Rollback]]
 - [[Database Backups]]
 - [[Key Rotation]]
 - [[Drift Detection]]
