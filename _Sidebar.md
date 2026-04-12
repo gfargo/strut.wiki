@@ -10,6 +10,7 @@
 - [[Architecture]]
 - [[Configuration]]
 - [[CLI Reference]]
+- [[Agent Steering]]
 
 **Operations**
 - [[Deployment]]

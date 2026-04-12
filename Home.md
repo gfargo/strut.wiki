@@ -16,6 +16,7 @@ Generic, installable CLI tool for managing Docker stacks on VPS infrastructure. 
 - [[Architecture]] — How strut works: Strut_Home vs Project_Root, config loading, module system
 - [[Configuration]] — `strut.conf`, `services.conf`, env files, per-stack config
 - [[CLI Reference]] — Full command reference with examples
+- [[Agent Steering]] — AI agent context: steering docs, operational skills, editor integration
 
 ### Operations
 - [[Deployment]] — Deploy, release, stop, update workflows
