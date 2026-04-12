@@ -117,6 +117,14 @@ Step-by-step commands here...
 
 Run `strut skills install` to propagate it to your project.
 
+## Want support for another tool?
+
+We're always looking to support more agentic tooling. If your editor or AI assistant isn't listed above, we'd love to add it. The integration is usually straightforward — most tools just need a rules file or context directory in a specific location.
+
+- **Open an issue** at [github.com/gfargo/strut/issues](https://github.com/gfargo/strut/issues) with the tool name and how it loads context files
+- **Edit this wiki page** directly if you know the format and want to contribute
+- **Submit a PR** adding a new format handler to `lib/cmd_skills.sh` — each format is a small function (~15 lines)
+
 ## Related
 
 - [[CLI Reference]] — `strut skills` command reference
