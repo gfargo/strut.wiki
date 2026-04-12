@@ -22,6 +22,12 @@ REVERSE_PROXY=nginx
 # Number of deploy rollback snapshots to keep
 ROLLBACK_RETENTION=5
 
+# Run config validation before every deploy (default: true)
+PRE_DEPLOY_VALIDATE=true
+
+# Run custom hooks from stacks/<stack>/hooks/pre-deploy.sh (default: true)
+PRE_DEPLOY_HOOKS=true
+
 # Banner text in deploy/release output
 BANNER_TEXT=my-project
 ```

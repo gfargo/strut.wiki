@@ -33,6 +33,7 @@ These don't require a stack name:
 | `strut migrate <host> [user] [port] [key] [--yes]` | Run migration wizard |
 | `strut migrate:status` | Show migration status |
 | `strut monitoring <subcommand>` | Monitoring stack management |
+| `strut doctor [--check-vps] [--json] [--fix]` | Diagnostic environment check |
 
 ## Per-Stack Commands
 
@@ -43,7 +44,7 @@ All require: `strut <stack> <command> [--env <name>]`
 | Command | Description |
 |---------|-------------|
 | `release [--services <profile>]` | Full VPS release: update repo → migrate → deploy → verify |
-| `deploy [--services <profile>] [--pull-only]` | Deploy stack containers |
+| `deploy [--services <profile>] [--pull-only] [--skip-validation]` | Deploy stack containers |
 | `stop [--volumes] [--timeout N]` | Stop running containers |
 | `update` | Pull latest strut code on VPS (no container restart) |
 

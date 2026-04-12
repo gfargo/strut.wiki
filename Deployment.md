@@ -85,6 +85,36 @@ strut my-stack status --env prod              # Container status
 strut my-stack logs my-service --tail 50 --env prod  # Recent logs
 ```
 
+## Pre-Deploy Validation
+
+Deploy automatically validates config before pulling images. If validation fails, the deploy aborts before making any changes.
+
+```bash
+# [2/7] Pre-deploy validation...
+# ✓ strut.conf: valid
+# ✓ services.conf: valid (3 services, 2 databases)
+# ✓ docker-compose.yml: syntax valid
+# ✓ Pre-deploy validation passed
+```
+
+Checks run automatically:
+1. `strut validate` — config schema validation
+2. `docker compose config` — compose file syntax
+3. Custom hooks from `stacks/<stack>/hooks/pre-deploy.sh`
+
+Skip for emergencies:
+
+```bash
+strut my-stack deploy --env prod --skip-validation
+```
+
+Configure in `strut.conf`:
+
+```bash
+PRE_DEPLOY_VALIDATE=true    # Run config validation (default: true)
+PRE_DEPLOY_HOOKS=true       # Run custom hooks (default: true)
+```
+
 ## Rollback
 
 If a deploy goes wrong, roll back to the previous container images:
