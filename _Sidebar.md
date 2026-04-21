@@ -36,6 +36,7 @@
 
 **Extending**
 - [[Plugins]]
+- [[Scaffold Recipes]]
 
 **Contributing**
 - [[Contributing]]

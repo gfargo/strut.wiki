@@ -25,7 +25,8 @@ These don't require a stack name:
 | `strut list` | List all available stacks |
 | `strut list plugins [--json]` | List discovered project plugins (since v0.17.0) |
 | `strut help <plugin>` | Show a project plugin's help text (since v0.17.0) |
-| `strut scaffold <name>` | Create a new stack from templates |
+| `strut scaffold <name> [--recipe <recipe>]` | Create a new stack from templates (optionally from a recipe, since v0.18.0) |
+| `strut scaffold list [--json]` | List available scaffold recipes (since v0.18.0) |
 | `strut upgrade` | Upgrade strut to latest version |
 | `strut --version` | Show installed version |
 | `strut skills [list\|install] [--format <fmt>]` | AI agent context management |
