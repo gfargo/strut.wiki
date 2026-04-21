@@ -23,6 +23,8 @@ These don't require a stack name:
 |---------|-------------|
 | `strut init [--registry <type>] [--org <name>]` | Initialize a new project with `strut.conf` |
 | `strut list` | List all available stacks |
+| `strut list plugins [--json]` | List discovered project plugins (since v0.17.0) |
+| `strut help <plugin>` | Show a project plugin's help text (since v0.17.0) |
 | `strut scaffold <name>` | Create a new stack from templates |
 | `strut upgrade` | Upgrade strut to latest version |
 | `strut --version` | Show installed version |
@@ -38,6 +40,8 @@ These don't require a stack name:
 | `strut posture [--stack <name>] [--category <c>] [--fail-on <lvl>] [--json]` | Security/ops posture check (since v0.11.0) |
 | `strut group list\|show\|add\|remove\|<name> <cmd>` | Stack group dispatcher (since v0.15.0) |
 | `strut notify test <slack\|discord\|webhook>` | Send test notification (since v0.9.0) |
+| `strut completions <bash\|zsh\|fish>` | Print shell completion script (since v0.17.0) |
+| `strut init --completions` | Auto-install completions for current shell (since v0.17.0) |
 
 ## Per-Stack Commands
 

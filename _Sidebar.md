@@ -5,6 +5,7 @@
 **Getting Started**
 - [[Installation]]
 - [[Quick Start]]
+- [[Shell Completions]]
 
 **Core Concepts**
 - [[Architecture]]
@@ -32,6 +33,9 @@
 - [[Data Anonymization]]
 - [[Debugging]]
 - [[Local Development]]
+
+**Extending**
+- [[Plugins]]
 
 **Contributing**
 - [[Contributing]]
