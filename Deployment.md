@@ -30,6 +30,20 @@ strut my-stack deploy --env prod              # Deploy containers
 strut my-stack health --env prod --json       # Verify
 ```
 
+## Preview Changes vs VPS (`diff`)
+
+`strut <stack> diff` shows semantic changes between local state and the VPS: which env vars would change and which compose image tags would move. Exit 1 when changes exist (useful as a CI gate), 0 when identical.
+
+```bash
+strut my-stack diff --env prod
+strut my-stack diff --env prod --json
+
+# Typical CI gate: block PR merge when prod has pending changes
+strut my-stack diff --env prod || echo "pending changes"
+```
+
+Since v0.13.0. Complements `drift` (VPS → local) and `deploy --dry-run` (command-level preview).
+
 ## Service Profiles
 
 ```bash
@@ -94,13 +108,16 @@ Deploy automatically validates config before pulling images. If validation fails
 # ✓ strut.conf: valid
 # ✓ services.conf: valid (3 services, 2 databases)
 # ✓ docker-compose.yml: syntax valid
+# ✓ secrets: no issues detected
 # ✓ Pre-deploy validation passed
 ```
 
 Checks run automatically:
-1. `strut validate` — config schema validation
+1. `strut validate` — config schema validation + secret scanning (since v0.9.0)
 2. `docker compose config` — compose file syntax
-3. Custom hooks from `stacks/<stack>/hooks/pre-deploy.sh`
+3. Custom lifecycle hooks (see [[Lifecycle Hooks]])
+
+The secret scanner flags known credential patterns (GitHub PATs, AWS access keys, `sk-*` API keys, Slack webhooks) and weak/placeholder values in `PASSWORD`/`SECRET`/`TOKEN`/`KEY` vars. It also errors if an env file is tracked by git.
 
 Skip for emergencies:
 
@@ -114,6 +131,34 @@ Configure in `strut.conf`:
 PRE_DEPLOY_VALIDATE=true    # Run config validation (default: true)
 PRE_DEPLOY_HOOKS=true       # Run custom hooks (default: true)
 ```
+
+## Deploy Concurrency Locks
+
+Since v0.13.0, `deploy` and `release` acquire a local lock under `~/.strut/locks/<stack>-<env>.lock.d/` (and a remote lock under `<deploy_dir>/.strut-locks/` when `VPS_HOST` is set) so two concurrent deploys can't race.
+
+```bash
+strut my-stack lock status --env prod
+strut my-stack lock release --env prod --force    # break a stuck lock
+strut my-stack deploy --env prod --force-unlock   # break + deploy
+strut my-stack deploy --env prod --no-lock        # advanced: skip entirely
+```
+
+Locks auto-release on process exit via the unified EXIT trap. Locks older than `STRUT_LOCK_STALE_SECONDS` (default 600s) are detected as stale by `lock status`.
+
+## Lifecycle Hooks
+
+Each stack can drop executable scripts into `stacks/<stack>/hooks/`:
+
+| Hook | Fires | Abort on non-zero? |
+|------|-------|--------------------|
+| `pre_deploy.sh` | before deploy | yes |
+| `post_deploy.sh` | after deploy | no (warn) |
+| `pre_backup.sh` | before backup | yes |
+| `post_backup.sh` | after backup | no (warn) |
+| `on_health_fail.sh` | after health check fails | no (warn) |
+| `on_drift_detected.sh` | when drift is found | no (warn) |
+
+Snake_case and dash forms both work (e.g. `pre-deploy.sh`). See [[Lifecycle Hooks]] for event payload env vars and examples.
 
 ## Rollback
 

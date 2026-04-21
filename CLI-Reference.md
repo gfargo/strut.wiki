@@ -33,7 +33,11 @@ These don't require a stack name:
 | `strut migrate <host> [user] [port] [key] [--yes]` | Run migration wizard |
 | `strut migrate:status` | Show migration status |
 | `strut monitoring <subcommand>` | Monitoring stack management |
-| `strut doctor [--check-vps] [--json] [--fix]` | Diagnostic environment check |
+| `strut doctor [--check-vps] [--json] [--fix]` | Diagnostic environment check (includes SSH key perms) |
+| `strut status-all [--env <name>] [--json]` | Dashboard showing every stack at once (since v0.11.0) |
+| `strut posture [--stack <name>] [--category <c>] [--fail-on <lvl>] [--json]` | Security/ops posture check (since v0.11.0) |
+| `strut group list\|show\|add\|remove\|<name> <cmd>` | Stack group dispatcher (since v0.15.0) |
+| `strut notify test <slack\|discord\|webhook>` | Send test notification (since v0.9.0) |
 
 ## Per-Stack Commands
 
@@ -44,9 +48,11 @@ All require: `strut <stack> <command> [--env <name>]`
 | Command | Description |
 |---------|-------------|
 | `release [--services <profile>]` | Full VPS release: update repo → migrate → deploy → verify |
-| `deploy [--services <profile>] [--pull-only] [--skip-validation]` | Deploy stack containers |
+| `deploy [--services <profile>] [--pull-only] [--skip-validation] [--force-unlock] [--no-lock]` | Deploy stack containers (concurrency-locked since v0.13.0) |
 | `stop [--volumes] [--timeout N]` | Stop running containers |
 | `update` | Pull latest strut code on VPS (no container restart) |
+| `diff [--json]` | Preview pending env/image changes vs VPS (since v0.13.0) |
+| `lock <status\|release> [--force] [--remote\|--local]` | Inspect/manage deploy concurrency locks (since v0.13.0) |
 
 ### Monitoring & Status
 
@@ -63,6 +69,7 @@ All require: `strut <stack> <command> [--env <name>]`
 | Command | Description |
 |---------|-------------|
 | `backup [postgres\|neo4j\|mysql\|sqlite\|all]` | Create backups |
+| `backup offsite <status\|sync\|list\|restore <file>>` | Offsite backup sync to S3/R2/B2 (since v0.16.0) |
 | `restore <file>` | Restore from backup file |
 | `db:pull [type] [--download-only] [--file <name>]` | Pull backup from VPS, restore locally |
 | `db:push [type] [--upload-only] [--file <name>]` | Push local backup to VPS, restore remotely |
@@ -79,6 +86,8 @@ All require: `strut <stack> <command> [--env <name>]`
 | `volumes [status\|init\|config]` | Volume management |
 | `domain <domain> <email> [--skip-ssl]` | Configure domain and SSL |
 | `rollback [--list] [--dry-run]` | Roll back to previous deploy snapshot |
+| `rollback diff <ref_a> <ref_b> [--json]` | Diff images between two snapshots; refs: `HEAD`, `HEAD~N`, basename (since v0.16.0) |
+| `prune [--volumes] [--all] [--no-protect]` | Prune docker resources; `--no-protect` skips rollback-image protection (since v0.16.0) |
 
 ### VPS Access
 
@@ -121,6 +130,31 @@ strut monitoring alert-channel add <type> [options]   # Configure alerts
 strut monitoring alert-channel test [type]            # Test alert delivery
 strut monitoring status [--json]                      # Show monitoring status
 ```
+
+## Stack Groups (since v0.15.0)
+
+Groups are declared in `groups.conf` (INI-style) and run a strut command across every stack in the group.
+
+```bash
+strut group list                                           # List all groups
+strut group show <name>                                    # List members of a group
+strut group add <name> <stack>                             # Append a stack
+strut group remove <name> <stack>                          # Remove a stack
+strut group <name> <command> [--env <env>] [--stop-on-error] [--json]
+strut group <name> logs [--follow] [--since <dur>] [--grep <pat>] [--service <svc>]
+```
+
+`group <name> logs` multiplexes logs across every member with a colored `[stack]` prefix. All other commands shell out to `strut <stack> <command>` per member and collect pass/fail. See [[Stack Groups]].
+
+## Notifications (since v0.9.0)
+
+```bash
+strut notify test slack            # Send a test event to SLACK_WEBHOOK
+strut notify test discord
+strut notify test webhook
+```
+
+Providers are configured in `notifications.conf` at the project root. See [[Notifications]].
 
 ## Service Profiles
 
@@ -170,4 +204,29 @@ strut list
 
 # Create a new stack
 strut scaffold my-new-app
+
+# Cross-stack dashboard
+strut status-all --env prod
+strut status-all --env prod --json
+
+# Security/ops posture audit (CI-friendly exit codes)
+strut posture
+strut posture --category secrets --fail-on warn --json
+
+# Preview deploy changes vs VPS
+strut my-stack diff --env prod
+
+# Diff two rollback snapshots
+strut my-stack rollback diff HEAD~1 HEAD
+strut my-stack rollback diff 20260420-091500 HEAD --json
+
+# Group operations
+strut group list
+strut group vps-1 deploy --env prod
+strut group vps-1 logs --follow
+
+# Offsite backup sync
+strut my-stack backup offsite status --env prod
+strut my-stack backup offsite sync --env prod
+strut my-stack backup offsite list --env prod
 ```

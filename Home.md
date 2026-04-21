@@ -2,7 +2,7 @@
 
 Generic, installable CLI tool for managing Docker stacks on VPS infrastructure. Deploy, monitor, and operate any number of stacks from a single command line.
 
-**Version:** 0.8.0 · **License:** See [LICENSE](https://github.com/gfargo/strut/blob/main/LICENSE) · **Language:** Bash
+**Version:** 0.16.0 · **License:** See [LICENSE](https://github.com/gfargo/strut/blob/main/LICENSE) · **Language:** Bash
 
 ---
 
@@ -19,9 +19,12 @@ Generic, installable CLI tool for managing Docker stacks on VPS infrastructure. 
 - [[Agent Steering]] — AI agent context: steering docs, operational skills, editor integration
 
 ### Operations
-- [[Deployment]] — Deploy, release, stop, update workflows
-- [[Deploy Rollback]] — Automatic pre-deploy snapshots and one-command rollback
-- [[Database Backups]] — Backup, restore, pull, push for Postgres, Neo4j, MySQL, SQLite
+- [[Deployment]] — Deploy, release, stop, update, diff, concurrency locks
+- [[Deploy Rollback]] — Automatic pre-deploy snapshots, one-command rollback, snapshot diff
+- [[Database Backups]] — Backup, restore, pull, push for Postgres, Neo4j, MySQL, SQLite; offsite sync
+- [[Stack Groups]] — Coordinate deploy/backup/logs across multiple stacks
+- [[Lifecycle Hooks]] — pre/post scripts for deploy, backup, health, drift events
+- [[Notifications]] — Slack, Discord, and webhook event delivery
 - [[Key Rotation]] — SSH keys, API keys, database passwords, GitHub secrets
 - [[Drift Detection]] — Detect and fix configuration drift between git and VPS
 - [[Domain and SSL]] — Custom domains, SSL certificates, nginx and Caddy support
@@ -29,10 +32,11 @@ Generic, installable CLI tool for managing Docker stacks on VPS infrastructure. 
 - [[Volume Management]] — Dynamic volume management from `volume.conf`
 
 ### Advanced
+- [[Security Posture]] — Cross-stack security/ops audit (`strut posture`)
 - [[VPS Audit and Migration]] — Audit existing VPS setups, migrate to strut management
-- [[Stack Validation]] — Config schema validation and stack integrity checks
+- [[Stack Validation]] — Config schema validation, secret scanning, integrity checks
 - [[Data Anonymization]] — PII protection when syncing production databases locally
-- [[Debugging]] — Troubleshoot production issues, view logs, inspect containers
+- [[Debugging]] — Troubleshoot production issues, view logs, `status-all` dashboard
 - [[Local Development]] — Local stack management, env sync, database sync
 
 ### Contributing

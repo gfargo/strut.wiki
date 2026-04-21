@@ -52,7 +52,65 @@ BACKUP_SCHEDULE_NEO4J="0 3 * * *"
 
 BACKUP_SQLITE=true
 BACKUP_SQLITE_USE_DOCKER=true          # SQLite inside Docker volume
+
+# Offsite sync (since v0.16.0)
+BACKUP_OFFSITE=s3                      # s3 | r2 | b2 | none (default)
+BACKUP_OFFSITE_BUCKET=my-backups
+BACKUP_OFFSITE_PREFIX=my-stack         # default: stack name
+BACKUP_OFFSITE_RETENTION_DAYS=90
 ```
+
+## Offsite Backup Sync (since v0.16.0)
+
+After each successful local backup, strut can push the artefact to S3, Cloudflare R2, or Backblaze B2. Sync failures are **non-fatal** — they `warn` and the local backup still succeeds.
+
+### Commands
+
+```bash
+strut my-stack backup offsite status --env prod          # Show provider config + enabled?
+strut my-stack backup offsite sync --env prod            # Backfill: upload every local file
+strut my-stack backup offsite list --env prod            # List remote objects (provider-native)
+strut my-stack backup offsite restore <filename> --env prod   # Pull one file down
+```
+
+The remote key layout is `<prefix>/<basename>` — no directory nesting inside the bucket.
+
+### Provider Setup
+
+**S3** — AWS CLI, credentials via `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`, IAM role, or `~/.aws/`:
+
+```bash
+# backup.conf
+BACKUP_OFFSITE=s3
+BACKUP_OFFSITE_BUCKET=my-backups
+```
+
+**R2** — Cloudflare R2 uses the AWS CLI against an R2 endpoint. Set `R2_ACCOUNT_ID` so strut injects `--endpoint-url=https://<acct>.r2.cloudflarestorage.com`. Credentials still come from the standard AWS env vars (R2 tokens map to them):
+
+```bash
+# backup.conf
+BACKUP_OFFSITE=r2
+BACKUP_OFFSITE_BUCKET=my-bucket
+
+# Env (or .prod.env / shell)
+export R2_ACCOUNT_ID=abc123...
+export AWS_ACCESS_KEY_ID=<r2-access-key>
+export AWS_SECRET_ACCESS_KEY=<r2-secret-key>
+```
+
+**B2** — Backblaze B2 CLI with app keys:
+
+```bash
+# backup.conf
+BACKUP_OFFSITE=b2
+BACKUP_OFFSITE_BUCKET=my-bucket
+
+# Env
+export B2_APPLICATION_KEY_ID=<key-id>
+export B2_APPLICATION_KEY=<app-key>
+```
+
+If the required CLI (`aws` or `b2`) isn't on PATH, strut warns once and treats offsite as disabled rather than failing the backup.
 
 ### Schedule Management
 

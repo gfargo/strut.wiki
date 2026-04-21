@@ -176,3 +176,9 @@ strut monitoring backup grafana --env prod
 3. Use SSH tunnels for cross-VPS (not open ports)
 4. Restrict metrics ports via firewall
 5. Secure webhook URLs and API keys
+
+## Related
+
+- [[Security Posture]] — `strut posture` runs a scheduled/CI security audit across every stack (placeholder secrets, exposed ports, missing resource limits, env files in git)
+- [[Notifications]] — strut can fire Slack/Discord/webhook events on `deploy.success`, `backup.success`, `health.fail`, `drift.detected` etc., independent of the monitoring stack. Useful when you want deploy pings without running Prometheus.
+- [[Debugging]] — `strut status-all` gives a one-shot cross-stack dashboard without dashboards

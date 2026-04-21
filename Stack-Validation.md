@@ -14,8 +14,25 @@ Checks all config files against expected schemas:
 - `volume.conf` — absolute paths, VOLUME_OWNERS format
 - `backup.conf` — boolean flags, numeric retention, cron expressions
 - `required_vars` — all listed vars present in env file
+- Secret scanning (since v0.9.0) — flags known credential patterns in env files and errors if an env file is tracked by git
 
-Returns exit code 0 for valid, 1 for errors.
+Returns exit code 0 for valid, 1 for errors. `validate` is also run automatically before each deploy unless `--skip-validation` is passed.
+
+### Secret Scanning
+
+Env values are matched against these patterns:
+
+| Pattern | Detects |
+|---------|---------|
+| `ghp_[A-Za-z0-9]{36}` | GitHub Personal Access Token |
+| `github_pat_*` | GitHub fine-grained PAT |
+| `AKIA[0-9A-Z]{16}` | AWS access key |
+| `sk-[A-Za-z0-9]{20,}` | OpenAI / Stripe-style API key |
+| `https://hooks.slack.com/` | Slack webhook URL |
+
+Keys named `*PASSWORD*` / `*SECRET*` / `*TOKEN*` / `*KEY*` are additionally checked for weak values (`password`, `changeme`, `secret`, `admin`, `12345*`, `qwerty`, etc.). Findings are warnings — they don't block deploy by themselves, but serve as a signal that the env file must be gitignored.
+
+For a cross-stack audit with strict CI gating, see [[Security Posture]].
 
 ## Quick Validation (Existing Stack)
 

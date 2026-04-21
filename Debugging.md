@@ -8,7 +8,14 @@ Troubleshooting and debugging procedures for strut VPS deployments.
 strut my-stack health --env prod                          # Health check all services
 strut my-stack status --env prod                          # Container status
 strut my-stack logs my-service --tail 100 --env prod      # Recent logs
+
+strut status-all --env prod                               # Dashboard across every stack
+strut status-all --env prod --json                        # Same, JSON for scripts
+strut doctor                                              # Environment-level checks (Docker, SSH keys, tools)
+strut doctor --check-vps                                  # + SSH reachability for each env file
 ```
+
+`status-all` (since v0.11.0) is the fastest way to see which stacks are running — it reads container state, newest rollback snapshot, newest backup, and cached drift metrics without running full health probes. Exit 1 if any stack is `down` or `degraded`.
 
 ## Common Issues
 

@@ -16,6 +16,9 @@
 - [[Deployment]]
 - [[Deploy Rollback]]
 - [[Database Backups]]
+- [[Stack Groups]]
+- [[Lifecycle Hooks]]
+- [[Notifications]]
 - [[Key Rotation]]
 - [[Drift Detection]]
 - [[Domain and SSL]]
@@ -23,6 +26,7 @@
 - [[Volume Management]]
 
 **Advanced**
+- [[Security Posture]]
 - [[VPS Audit and Migration]]
 - [[Stack Validation]]
 - [[Data Anonymization]]
