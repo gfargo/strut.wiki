@@ -14,6 +14,8 @@ strut <stack> <command> [--env <env>] [options]
 | `--services <profile>` | Service profile: `messaging`, `ui`, `full` |
 | `--json` | JSON output (where supported) |
 | `--dry-run` | Preview destructive operations without executing |
+| `--no-tui` | Disable the interactive TUI (since v0.19.0) |
+| `STRUT_NO_TUI=1` | Env-var equivalent of `--no-tui` (since v0.19.0) |
 
 ## Top-Level Commands
 
@@ -21,6 +23,8 @@ These don't require a stack name:
 
 | Command | Description |
 |---------|-------------|
+| `strut` | Interactive TUI picker (stack → command → env) when stdin is a tty (since v0.19.0) |
+| `strut --print` | Same as `strut` but prints the resolved command instead of running it (since v0.19.0) |
 | `strut init [--registry <type>] [--org <name>]` | Initialize a new project with `strut.conf` |
 | `strut list` | List all available stacks |
 | `strut list plugins [--json]` | List discovered project plugins (since v0.17.0) |

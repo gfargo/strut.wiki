@@ -5,6 +5,7 @@
 **Getting Started**
 - [[Installation]]
 - [[Quick Start]]
+- [[Interactive TUI]]
 - [[Shell Completions]]
 
 **Core Concepts**
