@@ -16,6 +16,7 @@
 
 **Operations**
 - [[Deployment]]
+- [[Blue-Green Deploy]]
 - [[Deploy Rollback]]
 - [[Database Backups]]
 - [[Stack Groups]]

@@ -20,6 +20,7 @@ Generic, installable CLI tool for managing Docker stacks on VPS infrastructure. 
 
 ### Operations
 - [[Deployment]] — Deploy, release, stop, update, diff, concurrency locks
+- [[Blue-Green Deploy]] — Zero-downtime deploys with health-gated proxy swap (since v0.20.0)
 - [[Deploy Rollback]] — Automatic pre-deploy snapshots, one-command rollback, snapshot diff
 - [[Database Backups]] — Backup, restore, pull, push for Postgres, Neo4j, MySQL, SQLite; offsite sync
 - [[Stack Groups]] — Coordinate deploy/backup/logs across multiple stacks

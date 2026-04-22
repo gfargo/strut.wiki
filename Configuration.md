@@ -28,6 +28,18 @@ PRE_DEPLOY_VALIDATE=true
 # Run custom hooks from stacks/<stack>/hooks/pre-deploy.sh (default: true)
 PRE_DEPLOY_HOOKS=true
 
+# Deploy mode: standard (in-place) or blue-green (zero-downtime swap, since v0.20.0)
+DEPLOY_MODE=standard
+
+# Blue-green: seconds to wait for new color's health checks (default: 30)
+BLUE_GREEN_HEALTH_TIMEOUT=30
+
+# Blue-green: seconds to drain old color before stopping (default: 60)
+BLUE_GREEN_DRAIN=60
+
+# Blue-green: optional hook file defining bluegreen_proxy_swap()
+# BLUE_GREEN_PROXY_HOOK=/path/to/hooks/bluegreen_proxy_swap.sh
+
 # Banner text in deploy/release output
 BANNER_TEXT=my-project
 ```

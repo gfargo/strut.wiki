@@ -57,7 +57,7 @@ All require: `strut <stack> <command> [--env <name>]`
 | Command | Description |
 |---------|-------------|
 | `release [--services <profile>]` | Full VPS release: update repo → migrate → deploy → verify |
-| `deploy [--services <profile>] [--pull-only] [--skip-validation] [--force-unlock] [--no-lock]` | Deploy stack containers (concurrency-locked since v0.13.0) |
+| `deploy [--services <profile>] [--pull-only] [--skip-validation] [--force-unlock] [--no-lock] [--blue-green\|--standard]` | Deploy stack containers (concurrency-locked since v0.13.0; blue-green since v0.20.0) |
 | `stop [--volumes] [--timeout N]` | Stop running containers |
 | `update` | Pull latest strut code on VPS (no container restart) |
 | `diff [--json]` | Preview pending env/image changes vs VPS (since v0.13.0) |
@@ -94,7 +94,7 @@ All require: `strut <stack> <command> [--env <name>]`
 | `keys <subcommand>` | Key management (SSH, API, env, db, GitHub) |
 | `volumes [status\|init\|config]` | Volume management |
 | `domain <domain> <email> [--skip-ssl]` | Configure domain and SSL |
-| `rollback [--list] [--dry-run]` | Roll back to previous deploy snapshot |
+| `rollback [--list] [--dry-run]` | Roll back to previous deploy snapshot (blue-green: flips active color, since v0.20.0) |
 | `rollback diff <ref_a> <ref_b> [--json]` | Diff images between two snapshots; refs: `HEAD`, `HEAD~N`, basename (since v0.16.0) |
 | `prune [--volumes] [--all] [--no-protect]` | Prune docker resources; `--no-protect` skips rollback-image protection (since v0.16.0) |
 
@@ -224,6 +224,11 @@ strut posture --category secrets --fail-on warn --json
 
 # Preview deploy changes vs VPS
 strut my-stack diff --env prod
+
+# Blue-green deploy (zero-downtime swap)
+strut my-stack deploy --env prod --blue-green
+strut my-stack deploy --env prod --blue-green --dry-run
+strut my-stack rollback --env prod                 # flips back to drained color
 
 # Diff two rollback snapshots
 strut my-stack rollback diff HEAD~1 HEAD

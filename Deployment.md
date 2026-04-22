@@ -44,6 +44,17 @@ strut my-stack diff --env prod || echo "pending changes"
 
 Since v0.13.0. Complements `drift` (VPS → local) and `deploy --dry-run` (command-level preview).
 
+## Blue-Green Deploys (since v0.20.0)
+
+For zero-downtime releases, enable blue-green mode. strut stands the new version up alongside the old one under a `<stack>-<env>-<color>` compose project, health-gates it, swaps the reverse proxy, and drains the old color.
+
+```bash
+strut my-stack deploy --env prod --blue-green
+strut my-stack deploy --env prod --standard      # force in-place, overrides config
+```
+
+Default for a project: set `DEPLOY_MODE=blue-green` in `strut.conf`. Rollback uses a fast state-file flip instead of an image restore. See [[Blue-Green Deploy]] for proxy-hook examples, compose-file requirements, and failure modes.
+
 ## Service Profiles
 
 ```bash
