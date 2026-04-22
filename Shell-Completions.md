@@ -1,4 +1,3 @@
-# Shell Completions
 
 Strut ships tab-completion scripts for bash, zsh, and fish. They complete
 stack names, commands, subcommands, environment names, and common flags.
