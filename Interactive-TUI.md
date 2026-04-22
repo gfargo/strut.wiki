@@ -1,5 +1,3 @@
-# Interactive TUI
-
 Running `strut` with no arguments from a terminal opens an interactive
 picker: stack → command → env → confirm → run. Added in **v0.19.0**.
 
