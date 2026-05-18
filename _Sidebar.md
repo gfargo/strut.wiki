@@ -16,6 +16,7 @@
 
 **Operations**
 - [[Deployment]]
+- [[Remote Host Setup]]
 - [[Blue-Green Deploy]]
 - [[Deploy Rollback]]
 - [[Database Backups]]

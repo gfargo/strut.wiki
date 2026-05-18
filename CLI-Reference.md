@@ -104,6 +104,7 @@ All require: `strut <stack> <command> [--env <name>]`
 |---------|-------------|
 | `shell` | SSH to VPS (interactive) |
 | `exec <command>` | Execute single command on VPS |
+| `remote:init [--host <h>] [--user <u>] [--key <k>] [--repo <url>]` | Bootstrap strut on a remote VPS (since v0.21.0) |
 
 ### Debugging
 
