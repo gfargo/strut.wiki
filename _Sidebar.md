@@ -11,6 +11,7 @@
 **Core Concepts**
 - [[Architecture]]
 - [[Configuration]]
+- [[Multi-Host Topology]]
 - [[CLI Reference]]
 - [[Agent Steering]]
 

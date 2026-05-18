@@ -46,6 +46,25 @@ BANNER_TEXT=my-project
 
 Created by `strut init` and read by `lib/config.sh` on every invocation.
 
+### Topology Sections (since v0.22.0)
+
+`strut.conf` supports optional INI-style sections for multi-host topology:
+
+```ini
+[hosts]
+compass = gfargo@compass.local:22 ~/.ssh/id_rsa
+mac = griffen@mac.local:22 ~/.ssh/id_rsa
+pi-ops = pi@pi-ops.local:2222 ~/.ssh/pi_key
+
+[stacks]
+plane = compass
+hub = compass
+immich = mac
+monitoring = pi-ops
+```
+
+When a stack has a topology mapping, `VPS_HOST`/`VPS_USER`/`VPS_PORT`/`VPS_SSH_KEY` are automatically populated from the topology. Env file values always take precedence. See [[Multi-Host Topology]] for details.
+
 ## Environment Files
 
 The `--env` flag maps to dotenv files at the project root:
@@ -83,9 +102,19 @@ Each stack under `stacks/<name>/` can have these config files:
 
 ### services.conf
 
-Drives dynamic health checking and service discovery:
+Drives dynamic health checking, build mode, and service discovery:
 
 ```bash
+# Build mode (since v0.22.0): registry | local | none
+# BUILD_MODE=registry        # Pull from registry (default)
+# BUILD_MODE=local           # Build on target (docker compose build)
+# BUILD_MODE=none            # Skip both (images already exist)
+
+# Build options (when BUILD_MODE=local):
+# BUILD_ARGS=--no-cache      # Extra args for docker compose build
+# BUILD_PULL=false           # Pull base images before build
+# BUILD_PARALLEL=true        # Parallel builds (default: true)
+
 # Application services — <NAME>_PORT triggers HTTP health check
 API_PORT=8000
 API_HEALTH_PATH=/health
