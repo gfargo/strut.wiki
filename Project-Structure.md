@@ -38,6 +38,9 @@ lib/
 ├── cmd_volumes.sh     Volume management command handler
 ├── cmd_keys.sh        Key management command handler
 ├── cmd_remote.sh      Shell/exec/status command handler
+├── cmd_remote_init.sh Remote VPS bootstrap command handler
+├── cmd_ship.sh        Commit/push/deploy in one step
+├── cmd_tui.sh         Interactive TUI for stack/command navigation
 ├── cmd_init.sh        Init command handler
 ├── cmd_scaffold.sh    Scaffold command handler
 ├── cmd_skills.sh      AI agent skills command handler
@@ -97,6 +100,9 @@ templates/             Stack scaffolding templates
 tests/                 BATS test suite
 ├── test_helper/
 │   └── common.bash    Shared test helpers
+├── integration/
+│   ├── test_e2e.bats
+│   └── test_recipes_e2e.bats
 ├── test_config.bats
 ├── test_registry.bats
 ├── test_health_discovery.bats
@@ -107,6 +113,14 @@ tests/                 BATS test suite
 ├── test_volumes.bats
 ├── test_drift_helpers.bats
 ├── test_schema_helpers.bats
+├── test_topology.bats
+├── test_deploy_blue_green.bats
+├── test_local_helpers.bats
+├── test_github_token.bats
+├── test_cmd_ship.bats
+├── test_tui.bats
+├── test_audit.bats
+├── test_remote_init.bats
 ├── test_no_hardcodes.bats
 └── ...
 ```
