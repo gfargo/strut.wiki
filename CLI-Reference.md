@@ -93,6 +93,8 @@ All require: `strut <stack> <command> [--env <name>]`
 | `validate` | Validate all config files against expected schemas |
 | `drift [detect\|report\|fix\|auto-fix\|history]` | Configuration drift detection |
 | `keys <subcommand>` | Key management (SSH, API, env, db, GitHub) |
+| `secrets push\|pull\|diff\|validate` | Sync .env files to/from VPS (since v0.26.0) |
+| `init-secrets [--force] [--dry-run]` | Generate .env from template with auto-secrets |
 | `volumes [status\|init\|config]` | Volume management |
 | `domain <domain> <email> [--skip-ssl]` | Configure domain and SSL |
 | `rollback [--list] [--dry-run]` | Roll back to previous deploy snapshot (blue-green: flips active color, since v0.20.0) |
