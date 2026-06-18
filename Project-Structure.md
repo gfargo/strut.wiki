@@ -14,14 +14,17 @@ lib/
 ├── registry.sh        Pluggable registry auth (ghcr/dockerhub/ecr/none)
 ├── utils.sh           Colors, logging, SSH helpers, compose builders
 ├── deploy.sh          Deploy orchestration, VPS release, repo sync
+├── deploy_blue_green.sh Blue-green deploy: dual-project, health-gated proxy swap
 ├── health.sh          Dynamic health checks from services.conf
 ├── docker.sh          Docker pull, prune helpers
 ├── schema.sh          Database schema management
+├── topology.sh        Multi-host topology resolution
 ├── volumes.sh         Dynamic volume management from volume.conf
 ├── logs.sh            Log viewing and management
 ├── local.sh           Local development environment
 ├── debug.sh           Container debugging tools
 ├── audit.sh           VPS audit system
+├── anonymize.sh       Data anonymization (PII protection)
 ├── migrate.sh         VPS migration wizard orchestration
 ├── monitor.sh         Monitoring stack management
 ├── github-token.sh    GitHub token helpers
@@ -40,17 +43,33 @@ lib/
 ├── cmd_remote.sh      Shell/exec/status command handler
 ├── cmd_remote_init.sh Remote VPS bootstrap command handler
 ├── cmd_ship.sh        Commit/push/deploy in one step
+├── cmd_rebuild.sh     Build images on target + deploy
+├── cmd_secrets.sh     Secrets push/pull/diff/validate
+├── cmd_init_secrets.sh Generate .env from template
+├── cmd_provision.sh   Host provisioning via scripts
+├── cmd_cert.sh        Tailscale cert renewal and status
+├── cmd_gateway.sh     Caddy gateway management
+├── cmd_rollback.sh    Deploy rollback handler
+├── cmd_diff.sh        Diff local vs VPS state
+├── cmd_lock.sh        Deploy concurrency locks
 ├── cmd_tui.sh         Interactive TUI for stack/command navigation
 ├── cmd_init.sh        Init command handler
 ├── cmd_scaffold.sh    Scaffold command handler
 ├── cmd_skills.sh      AI agent skills command handler
+├── cmd_posture.sh     Security posture audit
+├── cmd_status_all.sh  Cross-stack status dashboard
+├── cmd_group.sh       Stack group dispatcher
+├── cmd_doctor.sh      Diagnostic environment check
+├── cmd_validate.sh    Config validation + secret scanning
 │
 ├── backup/            Database-specific backup implementations
+│   ├── cmd.sh         Backup command dispatch
 │   ├── mysql.sh       MySQL backup/restore
 │   ├── sqlite.sh      SQLite backup/restore
 │   ├── alerts.sh      Backup alerting
 │   ├── compare.sh     Backup comparison
 │   ├── health.sh      Backup health scoring
+│   ├── offsite.sh     Offsite backup sync (S3/R2/B2)
 │   ├── retention.sh   Backup retention management
 │   ├── schedule.sh    Backup scheduling
 │   └── verify.sh      Backup verification
@@ -130,9 +149,17 @@ tests/                 BATS test suite
 ```
 my-project/
 ├── strut.conf              # Project-level config
+├── groups.conf             # Stack group definitions
+├── notifications.conf      # Notification provider config
 ├── .prod.env               # Production secrets (gitignored)
 ├── .staging.env            # Staging secrets (gitignored)
+├── scripts/
+│   ├── provision-harbor.sh # Host provisioning scripts
+│   └── provision-compass.sh
 └── stacks/
+    ├── gateway/
+    │   ├── Caddyfile.harbor    # Host-specific Caddyfile
+    │   └── Caddyfile.compass
     └── my-app/
         ├── docker-compose.yml
         ├── docker-compose.local.yml
@@ -143,6 +170,9 @@ my-project/
         ├── repos.conf
         ├── backup.conf
         ├── .drift-ignore
+        ├── hooks/
+        │   ├── pre_deploy.sh
+        │   └── post_deploy.sh
         ├── nginx/
         ├── sql/init/
         └── config/

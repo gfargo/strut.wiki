@@ -90,14 +90,24 @@ This shows the execution plan without making any changes.
 
 ## First-Time VPS Setup
 
-1. Install strut on VPS (via migration wizard or manual clone)
-2. Create env file from template:
+1. Provision the host (if needed):
    ```bash
-   cp stacks/my-stack/.env.template .prod.env
-   nano .prod.env   # Fill in VPS_HOST, GH_PAT, DB passwords, etc.
+   strut harbor provision                     # Run setup script
    ```
-3. Configure `strut.conf` with registry type and org
-4. Deploy:
+2. Bootstrap strut on the VPS:
+   ```bash
+   strut my-stack remote:init --env prod      # Clone repo, install strut
+   ```
+3. Create env file from template:
+   ```bash
+   strut my-stack init-secrets --env prod     # Generate secrets
+   nano .prod.env                              # Fill in remaining values
+   ```
+4. Push secrets to VPS:
+   ```bash
+   strut my-stack secrets push --env prod
+   ```
+5. Deploy:
    ```bash
    strut my-stack release --env prod
    ```
@@ -200,3 +210,11 @@ strut my-stack migrate neo4j --down 1 --env prod      # Rollback one
 3. Use `release` for VPS deployments (runs remotely), not `deploy` (runs locally)
 4. Keep `services.conf` up to date — it drives health checks
 5. Use `required_vars` to catch missing env vars before deploy
+
+## Related Pages
+
+- [[Ship and Rebuild]] — Commit/push/rebuild in one step; image builds on remote
+- [[Blue-Green Deploy]] — Zero-downtime deploys
+- [[Deploy Rollback]] — Automatic snapshots and rollback
+- [[Secrets Management]] — Generate and sync `.env` files
+- [[Provisioning]] — One-time host setup scripts

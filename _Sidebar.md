@@ -17,16 +17,21 @@
 
 **Operations**
 - [[Deployment]]
+- [[Ship and Rebuild]]
 - [[Remote Host Setup]]
+- [[Provisioning]]
 - [[Blue-Green Deploy]]
 - [[Deploy Rollback]]
 - [[Database Backups]]
+- [[Secrets Management]]
 - [[Stack Groups]]
 - [[Lifecycle Hooks]]
 - [[Notifications]]
 - [[Key Rotation]]
 - [[Drift Detection]]
 - [[Domain and SSL]]
+- [[Certificate Management]]
+- [[Gateway Management]]
 - [[Monitoring]]
 - [[Volume Management]]
 

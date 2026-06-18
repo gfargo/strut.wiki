@@ -36,6 +36,7 @@ These don't require a stack name:
 | `strut skills [list\|install] [--format <fmt>]` | AI agent context management |
 | `strut audit <host> [user] [key] [port]` | Audit a VPS |
 | `strut audit:list` | List past audits |
+| `strut audit:diff <name_a> <name_b>` | Diff two audit snapshots (since v0.24.0) |
 | `strut audit:generate <name> --from <dir>` | Generate stack from audit |
 | `strut migrate <host> [user] [port] [key] [--yes]` | Run migration wizard |
 | `strut migrate:status` | Show migration status |
@@ -59,6 +60,7 @@ All require: `strut <stack> <command> [--env <name>]`
 | `release [--services <profile>]` | Full VPS release: update repo → migrate → deploy → verify |
 | `deploy [--services <profile>] [--pull-only] [--skip-validation] [--force-unlock] [--no-lock] [--blue-green\|--standard] [--force-local]` | Deploy stack containers (concurrency-locked since v0.13.0; blue-green since v0.20.0) |
 | `rebuild [--no-cache] [--pull]` | Build images on target + deploy (since v0.22.0) |
+| `ship [--message <msg>] [-m <msg>] [--no-commit] [--no-push] [--no-cache]` | Commit, push, and rebuild on remote in one step (since v0.22.0) |
 | `stop [--volumes] [--timeout N]` | Stop running containers |
 | `update` | Pull latest strut code on VPS (no container restart) |
 | `diff [--json]` | Preview pending env/image changes vs VPS (since v0.13.0) |
@@ -70,8 +72,8 @@ All require: `strut <stack> <command> [--env <name>]`
 |---------|-------------|
 | `health [--json]` | Run health checks against `services.conf` |
 | `logs [service] [--follow] [--since <dur>]` | View service logs |
-| `logs:download [service] [--since <dur>]` | Download logs to local |
-| `logs:rotate` | Rotate log files |
+| `logs:download [service] [--since <dur>]` | Download logs to local filesystem (since v0.23.0) |
+| `logs:rotate` | Rotate log files on VPS (since v0.23.0) |
 | `status` | Show container status |
 
 ### Database Operations
@@ -94,9 +96,11 @@ All require: `strut <stack> <command> [--env <name>]`
 | `drift [detect\|report\|fix\|auto-fix\|history]` | Configuration drift detection |
 | `keys <subcommand>` | Key management (SSH, API, env, db, GitHub) |
 | `secrets push\|pull\|diff\|validate` | Sync .env files to/from VPS (since v0.26.0) |
-| `init-secrets [--force] [--dry-run]` | Generate .env from template with auto-secrets |
+| `init-secrets [--force] [--dry-run]` | Generate .env from template with auto-secrets (since v0.25.0) |
 | `volumes [status\|init\|config]` | Volume management |
 | `domain <domain> <email> [--skip-ssl]` | Configure domain and SSL |
+| `cert:renew [--dry-run]` | Renew Tailscale HTTPS certificates on a host (since v0.24.0) |
+| `cert:status` | Show certificate expiry dates (since v0.24.0) |
 | `rollback [--list] [--dry-run]` | Roll back to previous deploy snapshot (blue-green: flips active color, since v0.20.0) |
 | `rollback diff <ref_a> <ref_b> [--json]` | Diff images between two snapshots; refs: `HEAD`, `HEAD~N`, basename (since v0.16.0) |
 | `prune [--volumes] [--all] [--no-protect]` | Prune docker resources; `--no-protect` skips rollback-image protection (since v0.16.0) |
@@ -108,6 +112,23 @@ All require: `strut <stack> <command> [--env <name>]`
 | `shell` | SSH to VPS (interactive) |
 | `exec <command>` | Execute single command on VPS |
 | `remote:init [--host <h>] [--user <u>] [--key <k>] [--repo <url>]` | Bootstrap strut on a remote VPS (since v0.21.0) |
+| `provision [--script <path>] [--verify] [--dry-run]` | Run one-time provisioning script on host (since v0.23.0) |
+
+### Gateway Management (since v0.24.0)
+
+| Command | Description |
+|---------|-------------|
+| `gateway deploy --host <alias>` | Deploy Caddyfile to a host and reload Caddy |
+| `gateway status --host <alias>` | Show Caddy service status |
+| `gateway reload --host <alias>` | Reload Caddy without deploying new config |
+| `gateway validate` | Validate local Caddyfile syntax |
+
+### Certificate Management (since v0.24.0)
+
+| Command | Description |
+|---------|-------------|
+| `cert:renew [--dry-run]` | Renew Tailscale HTTPS cert and reload Caddy |
+| `cert:status` | Show certificate subject, issuer, and expiry |
 
 ### Debugging
 
@@ -191,6 +212,13 @@ strut my-app release --env prod --dry-run
 # Deploy with all services
 strut my-app deploy --env prod --services full
 
+# Ship: commit, push, and rebuild on remote
+strut my-app ship --env prod -m "fix dashboard layout"
+strut my-app ship --env prod --no-commit             # skip commit, just push + rebuild
+
+# Build images on remote (without local git flow)
+strut my-app rebuild --env prod --no-cache
+
 # Health check with JSON output
 strut my-app health --env prod --json
 
@@ -211,6 +239,25 @@ strut my-app keys db:rotate postgres --env prod
 
 # Configure domain with SSL
 strut my-app domain api.example.com admin@example.com --env prod
+
+# Secrets management
+strut my-app init-secrets --env prod             # Generate .env from template
+strut my-app secrets push --env prod             # Upload .env to VPS
+strut my-app secrets pull --env prod             # Download .env from VPS
+strut my-app secrets diff --env prod             # Compare local vs remote
+
+# Certificate management
+strut harbor cert:renew                           # Renew Tailscale cert
+strut harbor cert:status                          # Check cert expiry
+
+# Gateway management
+strut gateway deploy --host harbor               # Deploy Caddyfile to host
+strut gateway status --host harbor               # Check Caddy status
+strut gateway validate                           # Validate local Caddyfile syntax
+
+# Provisioning
+strut harbor provision                            # Run provision script
+strut harbor provision --verify                   # Verify only
 
 # List all stacks
 strut list
