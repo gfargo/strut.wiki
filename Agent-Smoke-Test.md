@@ -1,0 +1,1 @@
+The Project Horizon agent loop can edit and publish the strut wiki via the horizon-agent bot through an automated workflow: Plane generates the edit instructions, the agent applies the changes, reviews the diff, and upon human approval, publishes the updated content to the wiki.
