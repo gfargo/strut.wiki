@@ -97,6 +97,8 @@ All require: `strut <stack> <command> [--env <name>]`
 | `keys <subcommand>` | Key management (SSH, API, env, db, GitHub) |
 | `secrets push\|pull\|diff\|validate` | Sync .env files to/from VPS (since v0.26.0) |
 | `init-secrets [--force] [--dry-run]` | Generate .env from template with auto-secrets (since v0.25.0) |
+| `ssh:keygen [--name <label>] [--type <ed25519\|rsa>]` | Generate deploy keypair + authorize on host (since v0.24.0) |
+| `ci:init [--provider <name>] [--repo <owner/repo>] [--key-name <label>] [--dry-run] [--yes]` | Bootstrap CI/CD secrets for the stack (since v0.27.0) |
 | `volumes [status\|init\|config]` | Volume management |
 | `domain <domain> <email> [--skip-ssl]` | Configure domain and SSL |
 | `cert:renew [--dry-run]` | Renew Tailscale HTTPS certificates on a host (since v0.24.0) |
@@ -129,6 +131,34 @@ All require: `strut <stack> <command> [--env <name>]`
 |---------|-------------|
 | `cert:renew [--dry-run]` | Renew Tailscale HTTPS cert and reload Caddy |
 | `cert:status` | Show certificate subject, issuer, and expiry |
+
+### Deploy Keys & CI (since v0.27.0)
+
+| Command | Description |
+|---------|-------------|
+| `ssh:keygen [--name <label>] [--type <ed25519\|rsa>]` | Generate deploy keypair and authorize it on the target host |
+| `ci:init [--provider <name>] [--repo <owner/repo>] [--key-name <label>] [--dry-run] [--yes]` | Bootstrap CI/CD secrets for the stack |
+
+**`ci:init` options:**
+
+| Flag | Description |
+|------|-------------|
+| `--provider <name>` | CI provider: `github` (default), `gitlab`, `manual` |
+| `--repo <owner/repo>` | Target repo (default: auto-detect from git remote) |
+| `--key-name <label>` | Deploy key name (default: `ci`) |
+| `--dry-run` | Show what secrets would be set without executing |
+| `--yes` | Push secrets without confirmation (requires `gh`/`glab` CLI) |
+
+**Secret categories discovered:**
+
+| Category | Meaning |
+|----------|---------|
+| AUTO | Derived from `strut.conf` topology (host, user, port, deploy dir) |
+| KEY | Deploy key file (from `ssh:keygen`) |
+| ENV | Value read from the stack's `.env` file or `ci_secrets` manifest |
+| MANUAL | Requires human input (prints instructions) |
+
+**`ci_secrets` manifest:** If `stacks/<stack>/ci_secrets` exists, each line names an env var to include. Otherwise `ci:init` uses heuristics (vars matching `*API_URL*`, `*API_TOKEN*`, etc.).
 
 ### Debugging
 
@@ -245,6 +275,13 @@ strut my-app init-secrets --env prod             # Generate .env from template
 strut my-app secrets push --env prod             # Upload .env to VPS
 strut my-app secrets pull --env prod             # Download .env from VPS
 strut my-app secrets diff --env prod             # Compare local vs remote
+
+# Deploy keys & CI setup
+strut my-app ssh:keygen --name ci                # Generate deploy keypair
+strut my-app ci:init                             # Print CI secrets checklist
+strut my-app ci:init --provider github --yes     # Push secrets via gh CLI
+strut my-app ci:init --dry-run                   # Preview what would be set
+strut my-app ci:init --repo gfargo/my-app        # Explicit repo target
 
 # Certificate management
 strut harbor cert:renew                           # Renew Tailscale cert
