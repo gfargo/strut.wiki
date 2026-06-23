@@ -100,6 +100,115 @@ strut my-stack health --env prod --json
 strut my-stack keys ssh:audit --env prod
 ```
 
+## Deploy Keys & CI Bootstrap (since v0.27.0)
+
+For new stacks or CI pipeline setup, use the dedicated commands to generate a deploy keypair and push all required secrets to your CI provider in one step.
+
+### Generate a Deploy Key
+
+```bash
+strut my-stack ssh:keygen --name ci --env prod
+```
+
+This will:
+1. Generate an ED25519 keypair named `ci` (stored locally at `keys/ci` and `keys/ci.pub`)
+2. Append the public key to the VPS host's `authorized_keys`
+3. Record the fingerprint in `keys/ssh-keys.json`
+
+The `--name` flag lets you maintain multiple deploy keys per stack (e.g. `ci`, `backup-agent`, `monitoring`).
+
+### Bootstrap CI Secrets
+
+```bash
+strut my-stack ci:init --provider github --env prod
+```
+
+This reads the stack's `required_vars`, the generated deploy key, and host connection details, then pushes them as repository secrets (or environment secrets) to the specified provider. Supported providers:
+
+| Provider | Secrets Target |
+|----------|---------------|
+| `github` | GitHub Actions repository secrets (via `gh` CLI) |
+
+Use `--dry-run` to preview without writing:
+
+```bash
+strut my-stack ci:init --dry-run --env prod
+```
+
+Output shows each secret name and its source (env file, generated key, topology) without exposing values.
+
+### Typical Workflow
+
+```bash
+# 1. Generate the deploy keypair
+strut my-stack ssh:keygen --name ci --env prod
+
+# 2. Preview what ci:init would set
+strut my-stack ci:init --provider github --dry-run --env prod
+
+# 3. Push secrets to GitHub Actions
+strut my-stack ci:init --provider github --env prod
+
+# 4. Verify the pipeline can connect
+# (trigger a CI run or use `strut my-stack keys ssh:audit`)
+strut my-stack keys ssh:audit --env prod
+```
+
+### Relationship to Key Rotation
+
+When rotating SSH keys (Step 2 above), you can regenerate the CI deploy key and re-run `ci:init` to update the provider in one pass:
+
+```bash
+strut my-stack ssh:keygen --name ci --env prod
+strut my-stack ci:init --provider github --env prod
+```
+
+This replaces the manual loop over `keys github:sync` for the CI-specific keypair.
+
+## Registry Credential Rotation (since v0.27.0)
+
+Rotate Docker registry pull tokens (e.g. GitHub Container Registry PATs) across all VPS hosts in one pass.
+
+### Rotate Pull Credentials
+
+```bash
+strut my-stack keys rotate-registry --registry ghcr.io --env prod
+```
+
+This will:
+1. Prompt for the new token (input hidden, never logged)
+2. Deliver it to each configured host via `docker login --password-stdin`
+3. Record rotation metadata in `keys/registry-credentials.json`
+
+Options:
+- `--hosts h1,h2` — target specific hosts (default: all from VPS_HOST)
+- `--username <user>` — registry username (default: GHCR_USER from env)
+- `--revoke-old` — print guidance for revoking the old PAT after rotation
+- `--dry-run` — preview without executing
+
+### Check Registry Status
+
+```bash
+strut my-stack keys registry-status --env prod
+strut my-stack keys registry-status --json
+```
+
+Shows per-host: reachability, login state (from `~/.docker/config.json`), last rotation date, and username.
+
+### Typical Workflow
+
+```bash
+# 1. Generate a new fine-grained PAT in GitHub UI
+# 2. Rotate credentials across all hosts
+strut my-stack keys rotate-registry --env prod
+
+# 3. Verify
+strut my-stack keys registry-status --env prod
+
+# 4. Revoke old PAT in GitHub settings
+#    (strut prints the URL with --revoke-old)
+```
+
 ## Rotation Schedule
 
 | Secret Type | Interval | Also Rotate On |

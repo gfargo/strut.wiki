@@ -96,6 +96,13 @@ All require: `strut <stack> <command> [--env <name>]`
 | `drift [detect\|report\|fix\|auto-fix\|history]` | Configuration drift detection |
 | `keys <subcommand>` | Key management (SSH, API, env, db, GitHub) |
 | `secrets push\|pull\|diff\|validate` | Sync .env files to/from VPS (since v0.26.0) |
+| `secrets hydrate` | Resolve vault/exec/file references in .env.template → .env (since v0.27.0) |
+| `secrets status` | Show full secrets pipeline state for the stack (since v0.27.0) |
+| `secrets rotate [--restart]` | Re-hydrate → validate → push → optional container restart (since v0.27.0) |
+| `secrets template [--force]` | Reverse-engineer .env.template from existing .env (since v0.27.0) |
+| `secrets export --format <fmt>` | Export .env as docker-secret, k8s-secret, or env-json (since v0.27.0) |
+| `secrets lock [--backend age\|gpg]` | Encrypt .env at rest (safe to commit) (since v0.27.0) |
+| `secrets unlock [--identity <file>]` | Decrypt .env.age/.env.gpg back to plaintext (since v0.27.0) |
 | `init-secrets [--force] [--dry-run]` | Generate .env from template with auto-secrets (since v0.25.0) |
 | `ssh:keygen [--name <label>] [--type <ed25519\|rsa>]` | Generate deploy keypair + authorize on host (since v0.24.0) |
 | `ci:init [--provider <name>] [--repo <owner/repo>] [--key-name <label>] [--dry-run] [--yes]` | Bootstrap CI/CD secrets for the stack (since v0.27.0) |
@@ -106,6 +113,21 @@ All require: `strut <stack> <command> [--env <name>]`
 | `rollback [--list] [--dry-run]` | Roll back to previous deploy snapshot (blue-green: flips active color, since v0.20.0) |
 | `rollback diff <ref_a> <ref_b> [--json]` | Diff images between two snapshots; refs: `HEAD`, `HEAD~N`, basename (since v0.16.0) |
 | `prune [--volumes] [--all] [--no-protect]` | Prune docker resources; `--no-protect` skips rollback-image protection (since v0.16.0) |
+
+### Deploy Keys & CI Setup (since v0.27.0)
+
+| Command | Description |
+|---------|-------------|
+| `ssh:keygen --name <name>` | Generate a deploy keypair and authorize the public key on the VPS host |
+| `ci:init --provider <provider>` | Bootstrap all CI secrets (SSH key, env vars) for the stack on the given provider (e.g. `github`) |
+| `ci:init --dry-run` | Preview which secrets would be set without writing anything |
+
+### Registry Credentials (since v0.27.0)
+
+| Command | Description |
+|---------|-------------|
+| `keys rotate-registry [--registry <url>] [--hosts <list>]` | Rotate Docker registry pull credentials across VPS hosts |
+| `keys registry-status [--registry <url>] [--json]` | Show per-host registry auth state |
 
 ### VPS Access
 
@@ -275,6 +297,17 @@ strut my-app init-secrets --env prod             # Generate .env from template
 strut my-app secrets push --env prod             # Upload .env to VPS
 strut my-app secrets pull --env prod             # Download .env from VPS
 strut my-app secrets diff --env prod             # Compare local vs remote
+strut my-app secrets hydrate --env prod          # Resolve vault/exec/file refs → .env
+strut my-app secrets status --env prod           # Show secrets pipeline state
+strut my-app secrets rotate --env prod --restart # Full rotate + container restart
+strut my-app secrets template --env prod         # Reverse-engineer .env.template
+strut my-app secrets export --format k8s-secret  # Export as Kubernetes Secret manifest
+strut my-app secrets lock --env prod             # Encrypt .env at rest (age/gpg)
+strut my-app secrets unlock --env prod           # Decrypt to plaintext for editing
+
+# Registry credential rotation
+strut my-app keys rotate-registry --registry ghcr.io
+strut my-app keys registry-status --json
 
 # Deploy keys & CI setup
 strut my-app ssh:keygen --name ci                # Generate deploy keypair
@@ -326,6 +359,11 @@ strut my-stack rollback diff 20260420-091500 HEAD --json
 strut group list
 strut group vps-1 deploy --env prod
 strut group vps-1 logs --follow
+
+# Deploy keys & CI setup
+strut my-stack ssh:keygen --name ci              # Generate deploy keypair + authorize on host
+strut my-stack ci:init --provider github         # Bootstrap all CI secrets for the stack
+strut my-stack ci:init --dry-run                 # Preview what secrets would be set
 
 # Offsite backup sync
 strut my-stack backup offsite status --env prod

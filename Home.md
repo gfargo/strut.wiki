@@ -2,7 +2,7 @@
 
 Generic, installable CLI tool for managing Docker stacks on VPS infrastructure. Deploy, monitor, and operate any number of stacks from a single command line.
 
-**Version:** 0.26.0 · **License:** See [LICENSE](https://github.com/gfargo/strut/blob/main/LICENSE) · **Language:** Bash
+**Version:** 0.27.0 · **License:** See [LICENSE](https://github.com/gfargo/strut/blob/main/LICENSE) · **Language:** Bash
 
 ---
 
@@ -29,7 +29,7 @@ Generic, installable CLI tool for managing Docker stacks on VPS infrastructure. 
 - [[Remote Host Setup]] — Bootstrap strut on a VPS from scratch (since v0.21.0)
 - [[Provisioning]] — One-time host provisioning via custom scripts (since v0.23.0)
 - [[Database Backups]] — Backup, restore, pull, push for Postgres, Neo4j, MySQL, SQLite; offsite sync
-- [[Secrets Management]] — Generate, push, pull, diff, and validate .env files (since v0.26.0)
+- [[Secrets Management]] — Full secrets lifecycle: hydrate, validate, push, lock/unlock, rotate, export (since v0.27.0)
 - [[Stack Groups]] — Coordinate deploy/backup/logs across multiple stacks
 - [[Lifecycle Hooks]] — pre/post scripts for deploy, backup, health, drift events
 - [[Notifications]] — Slack, Discord, and webhook event delivery
