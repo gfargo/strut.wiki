@@ -44,8 +44,10 @@ lib/
 ├── cmd_remote_init.sh Remote VPS bootstrap command handler
 ├── cmd_ship.sh        Commit/push/deploy in one step
 ├── cmd_rebuild.sh     Build images on target + deploy
-├── cmd_secrets.sh     Secrets push/pull/diff/validate
+├── cmd_secrets.sh     Secrets push/pull/diff/validate/hydrate/lock/unlock/rotate/template/export
 ├── cmd_init_secrets.sh Generate .env from template
+├── cmd_ssh_keygen.sh  Deploy keypair generation
+├── cmd_ci_init.sh     CI/CD secrets bootstrap
 ├── cmd_provision.sh   Host provisioning via scripts
 ├── cmd_cert.sh        Tailscale cert renewal and status
 ├── cmd_gateway.sh     Caddy gateway management

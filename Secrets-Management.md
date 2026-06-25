@@ -1,283 +1,266 @@
 # Secrets Management
 
-How strut moves secrets from an external manager into your VPS `.env` files — and how to extend the provider system to support new sources.
+Manage environment secrets across local and VPS environments. strut provides tools to generate, source from secret managers, sync, encrypt at rest, diff, rotate, and validate `.env` files.
+
+**Since:** v0.25.0 (`init-secrets`), v0.26.0 (`secrets push/pull/diff/validate`), v0.27.0 (`hydrate`, `lock/unlock`, `rotate`, `template`, `export`, `status`)
 
 ## Overview
 
-The `secrets hydrate` command reads a `.env.template` file, resolves any `<scheme>://<ref>` references through the pluggable provider system, and writes a `.env` file with mode `0600`. Literal values are copied unchanged, so the default behaviour requires no external tooling.
+| Command | Purpose |
+|---------|---------|
+| `init-secrets` | Generate a populated `.env` from a `.env.template` (random values) |
+| `secrets hydrate` | Build `.env` from template, resolving secret references (vault, exec, file) |
+| `secrets push` | Upload local `.env` to VPS (secure SCP, mode 600) |
+| `secrets pull` | Download `.env` from VPS to local |
+| `secrets diff` | Compare local vs remote keys (values redacted) |
+| `secrets validate` | Check required_vars, detect placeholders, weak secrets, unresolved refs |
+| `secrets status` | Show the secrets pipeline state for a stack |
+| `secrets rotate` | Re-hydrate/re-generate, validate, push, and optionally restart |
+| `secrets template` | Reverse-engineer a `.env.template` from an existing `.env` |
+| `secrets export` | Export `.env` to docker-secret, k8s-secret, or env-json format |
+| `secrets lock` | Encrypt `.env` at rest using age or GPG (safe to commit) |
+| `secrets unlock` | Decrypt an encrypted `.env` back to plaintext |
 
-```
-.env.template  →  secrets hydrate  →  .env  →  secrets push  →  VPS
-                      ↑
-              secrets_providers.sh
-           (vault / exec / file / custom)
-```
+## Generating Secrets (`init-secrets`)
 
-## Reference Syntax in Templates
-
-A template value that looks like `<scheme>://<target>` is a reference; everything else is literal.
-
-```dotenv
-# References — resolved at hydrate time
-DB_PASSWORD=vault://my-db-item
-API_TOKEN=exec://aws secretsmanager get-secret-value --secret-id my/api-token --query SecretString --output text
-SIGNING_KEY=file:///run/secrets/signing-key
-
-# Literals — copied as-is (postgres:// is not a registered scheme)
-DATABASE_URL=postgres://user:pass@localhost/db
-APP_ENV=production
-```
-
-Only schemes listed in `SECRETS_PROVIDERS` are treated as references. A value like `postgres://...` or `https://...` passes through unchanged even though it looks like a URI.
-
-## Built-in Providers
-
-### `vault://` — Bitwarden / Vaultwarden
-
-Resolves via the `bw` CLI. The target is the item name or ID. The password field is preferred; if empty, the notes field is used.
-
-```dotenv
-DB_PASSWORD=vault://my-db-item
-JWT_SECRET=vault://jwt-signing-key
-```
-
-**Pre-flight requirements:**
-- `bw` CLI installed and in `PATH`
-- `BW_SESSION` exported (from `bw unlock --raw`), or `BW_CLIENTID` / `BW_CLIENTSECRET` set
+Start from a stack's `.env.template` and auto-generate cryptographic secrets for password, token, and key variables:
 
 ```bash
-export BW_SESSION="$(bw unlock --raw)"
-strut myapp secrets hydrate --env prod
+strut my-app init-secrets --env prod
+strut my-app init-secrets --env prod --dry-run   # preview without writing
+strut my-app init-secrets --env staging --force  # overwrite existing values
 ```
 
-### `exec://` — Shell Command
+### How It Works
 
-Runs a shell command and captures stdout. Trailing newlines are stripped (shell `$()` semantics). Any non-zero exit from the command causes hydration to abort.
+1. Reads `stacks/<stack>/.env.template`
+2. Detects placeholder values (`changeme`, `xxxx`, empty, etc.)
+3. Auto-generates secrets based on key name patterns:
+   - `*SECRET*`, `*JWT*` — 32-byte hex
+   - `*PASSWORD*` — 16-byte hex
+   - `*SALT*` — 16-byte hex
+   - `*TOKEN*`, `*KEY*` (generic) — 24-byte hex
+   - `*ENCRYPTION*` — 32-byte hex
+4. Respects generation hints in comments:
+   ```bash
+   # Generate with: openssl rand -hex 64
+   MY_SECRET=changeme
+   ```
+5. Leaves API keys, domains, and URLs as-is (user must fill manually)
 
-```dotenv
-DB_PASSWORD=exec://aws secretsmanager get-secret-value \
-  --secret-id prod/db-password --query SecretString --output text
-```
+### Safety
 
-> **Security note:** the command runs with the caller's shell privileges and may be visible in `ps` while running. See [Security Considerations](#security-considerations).
+- **Never overwrites** existing non-placeholder values (unless `--force`)
+- Safe to re-run — only fills in missing/placeholder values
+- Variables needing manual input (API keys, external URLs) are left untouched
 
-### `file://` — File Contents
+### Placeholder Detection
 
-Reads a file from the local filesystem. Useful with Docker secrets (`/run/secrets/`) or any file written by a bootstrap script.
+These patterns are recognized as placeholders:
 
-```dotenv
-SIGNING_KEY=file:///run/secrets/signing-key
-TLS_CERT=file:///etc/ssl/private/app.pem
-```
+- Empty values
+- `changeme`, `CHANGEME`, `Change-Me`
+- `your-*`, `YOUR_*`
+- `xxxx`, `XXXX`
+- `replace-*`, `REPLACE_*`
+- `todo`, `TODO`, `fixme`, `FIXME`
+- `example`, `placeholder`
 
-Hydration fails if the file is absent.
+## Hydrating from Secret Managers (since v0.27.0)
 
-## Provider Contract
-
-The provider system is defined in `lib/secrets_providers.sh`. Adding a new provider means defining two functions and registering the scheme.
-
-### Required: resolver function
+`secrets hydrate` resolves secret references in your `.env.template` from external sources:
 
 ```bash
-secrets_provider__<scheme>() {
-  local target="$1"   # the part after <scheme>://
-
-  # ... resolve the secret ...
-
-  printf '%s' "$resolved_value"   # print to stdout — no trailing newline
-  # call fail "..." to abort hydration on error
-}
+strut my-app secrets hydrate --env prod
+strut my-app secrets hydrate --env prod --dry-run
 ```
 
-Rules:
-- `$1` receives the target string (everything after `://`).
-- Print the resolved value to **stdout only** — any diagnostic output must go to stderr.
-- Return non-zero (or call `fail`) to abort the entire hydration run.
-- Do **not** add a trailing newline to the output; the hydrator strips it anyway.
+### Secret Reference Syntax
 
-### Optional: pre-flight check function
+In your `.env.template`, use these prefixes:
+
+| Prefix | Source | Example |
+|--------|--------|---------|
+| `vault://<item>` | Vaultwarden/Bitwarden (via `bw` CLI) | `DB_PASS=vault://my-db-creds` |
+| `exec://<command>` | Stdout of a shell command | `TOKEN=exec://op read "My Token"` |
+| `file://<path>` | Contents of a file | `CERT=file:///run/secrets/cert` |
+| _(plain value)_ | Literal — copied as-is | `PORT=3000` |
+
+**Security note:** `exec://` runs commands with your local privileges. Only hydrate templates you trust.
+
+### Pluggable Providers
+
+The hydrate system is extensible. Providers are auto-detected based on the reference prefix. You can add custom providers following the extensibility guide in the project docs.
+
+## Syncing Secrets to VPS
+
+### Push
+
+Upload local `.env` to the VPS:
 
 ```bash
-secrets_provider__<scheme>_check() {
-  if ! command -v my-cli >/dev/null 2>&1; then
-    fail "secrets: 'my-cli' not found — install it to use <scheme>:// references"
-    return 1
-  fi
-  if [ -z "${MY_CLI_TOKEN:-}" ]; then
-    fail "secrets: MY_CLI_TOKEN not set — run: export MY_CLI_TOKEN=..."
-    return 1
-  fi
-  return 0
-}
+strut my-app secrets push --env prod
+strut my-app secrets push --env prod --force     # overwrite existing remote
+strut my-app secrets push --env prod --dry-run
 ```
 
-When defined, `secrets_provider_available <scheme>` calls this before any resolution begins. If it returns non-zero, hydration stops before touching the filesystem. Providers without a `_check` function are assumed ready.
+Before pushing, strut automatically validates `required_vars` (if the file exists). If any required variables are missing, the push aborts.
 
-### Registering the scheme
+### Pull
 
-Append the scheme name to `SECRETS_PROVIDERS` (space-separated):
+Download the remote `.env` to local:
 
 ```bash
-export SECRETS_PROVIDERS="vault exec file op"
+strut my-app secrets pull --env prod
+strut my-app secrets pull --env prod --force     # overwrite local file
 ```
 
-Or extend it inline when calling hydrate:
+### Diff
+
+Compare local and remote env files without exposing values:
 
 ```bash
-SECRETS_PROVIDERS="vault exec file op" strut myapp secrets hydrate --env prod
+strut my-app secrets diff --env prod
 ```
 
-Only schemes in this list are treated as references. Unregistered schemes pass through as literal values.
+Output shows:
+- **Changed** — keys present in both but with different values
+- **Only in local** — keys you have locally but not on VPS
+- **Only on remote** — keys on VPS you don't have locally
 
-## Adding a New Provider: 1Password Example
+Values are never displayed — only key names.
 
-This walkthrough adds an `op://` provider using the [1Password CLI](https://developer.1password.com/docs/cli/).
+### Validate
 
-**Template usage:**
-
-```dotenv
-DB_PASSWORD=op://Private/my-db/password
-API_TOKEN=op://Team/api-token/credential
-```
-
-**Provider implementation** (e.g. in a project-local `strut-providers.sh`):
+Check that all variables in `required_vars` are present, non-empty, and well-formed:
 
 ```bash
-#!/usr/bin/env bash
-# Custom 1Password provider for strut secrets hydrate
-
-secrets_provider__op_check() {
-  if ! command -v op >/dev/null 2>&1; then
-    fail "secrets: '1Password CLI (op)' not found — install from https://1password.com/downloads/command-line/"
-    return 1
-  fi
-  if ! op whoami >/dev/null 2>&1; then
-    fail "secrets: not signed in to 1Password — run: eval \$(op signin)"
-    return 1
-  fi
-  return 0
-}
-
-secrets_provider__op() {
-  local ref="$1"   # e.g. "Private/my-db/password"
-  local val
-  if ! val=$(op read "op://$ref" 2>/dev/null); then
-    fail "secrets: 1Password reference not found: op://$ref"
-    return 1
-  fi
-  printf '%s' "$val"
-}
+strut my-app secrets validate --env prod
 ```
 
-**Wiring it in:**
+Since v0.27.0, validate also detects:
+- Placeholder values that were never filled in
+- Weak secrets (short, low-entropy)
+- Unresolved secret references (e.g. leftover `vault://` or `exec://` strings)
+
+## Secrets Status (since v0.27.0)
+
+Show the full secrets pipeline state for a stack:
 
 ```bash
-# Source the provider definitions, then hydrate
-source ./strut-providers.sh
-SECRETS_PROVIDERS="vault exec file op" strut myapp secrets hydrate --env prod
+strut my-app secrets status --env prod
 ```
 
-Or wrap in a project script:
+Displays:
+- Local env file info (path, size, variable count)
+- Template references and whether they're hydrated
+- Remote sync state (in-sync, stale, or missing)
+- `required_vars` coverage
+- Deploy key presence
+
+## Secrets Rotation (since v0.27.0)
+
+Rotate secrets in one step — re-hydrate or re-generate, validate, push to VPS, and optionally restart containers:
 
 ```bash
-#!/usr/bin/env bash
-source "$(dirname "$0")/strut-providers.sh"
-export SECRETS_PROVIDERS="vault exec file op"
-exec strut "$@"
+strut my-app secrets rotate --env prod
+strut my-app secrets rotate --env prod --restart
+strut my-app secrets rotate --env prod --dry-run
 ```
 
-## `exec://` as an Escape Hatch
+## Template Generation (since v0.27.0)
 
-`exec://` lets you call any secrets CLI without writing a dedicated provider. Use it when you need a one-off integration or the CLI already handles auth well.
+Reverse-engineer a `.env.template` from an existing `.env` file. Useful when you have a working env and want to create a template for the team:
 
-### AWS Secrets Manager
-
-```dotenv
-DB_PASSWORD=exec://aws secretsmanager get-secret-value \
-  --secret-id prod/db-password \
-  --query SecretString \
-  --output text
-
-# JSON secret — extract a field with jq
-API_KEY=exec://aws secretsmanager get-secret-value \
-  --secret-id prod/api-keys \
-  --query SecretString \
-  --output text | jq -r '.api_key'
+```bash
+strut my-app secrets template --env prod
+strut my-app secrets template --env prod --output stacks/my-app/.env.template
 ```
 
-Requires: `aws` CLI, `AWS_PROFILE` or `AWS_ACCESS_KEY_ID` + `AWS_SECRET_ACCESS_KEY` set.
+## Export (since v0.27.0)
 
-### GCP Secret Manager
+Export your `.env` to other formats for use in different deployment systems:
 
-```dotenv
-DB_PASSWORD=exec://gcloud secrets versions access latest \
-  --secret=prod-db-password \
-  --project=my-gcp-project
+```bash
+strut my-app secrets export --env prod --format docker-secret
+strut my-app secrets export --env prod --format k8s-secret
+strut my-app secrets export --env prod --format env-json
 ```
 
-Requires: `gcloud` CLI authenticated (`gcloud auth login` or service account).
+## Encryption at Rest — Lock/Unlock (since v0.27.0)
 
-### 1Password CLI (`op read`)
+Encrypt `.env` files so they're safe to commit to version control:
 
-```dotenv
-DB_PASSWORD=exec://op read op://Private/my-db/password
-JWT_SECRET=exec://op read op://Team/jwt-secret/credential
+```bash
+strut my-app secrets lock --env prod       # .prod.env -> .prod.env.age
+strut my-app secrets unlock --env prod     # .prod.env.age -> .prod.env
 ```
 
-Requires: `op` CLI and `eval $(op signin)`.
+### How It Works
 
-### Doppler CLI
+- **Backends:** `age` (preferred), `gpg` (fallback) — auto-detected
+- **Recipients:** Create `.strut-recipients` with age or SSH public keys (one per line). If absent, encrypts to self using `~/.ssh/id_ed25519.pub`
+- **Identity:** `--identity <file>` or `STRUT_AGE_IDENTITY` env var. Defaults to `~/.age/key.txt`, `~/.ssh/id_ed25519`, or `~/.ssh/id_rsa`
 
-```dotenv
-DB_PASSWORD=exec://doppler secrets get DB_PASSWORD --plain
-API_TOKEN=exec://doppler secrets get API_TOKEN --plain --project myapp --config prd
+### Workflow with Lock/Unlock
+
+```bash
+# Decrypt to edit
+strut my-app secrets unlock --env prod
+nano .prod.env
+
+# Re-encrypt before committing
+strut my-app secrets lock --env prod
+git add .prod.env.age
+git commit -m "update prod secrets"
 ```
 
-Requires: `doppler` CLI and `doppler setup` or `DOPPLER_TOKEN`.
+## Typical Workflow
 
-## Security Considerations
+```bash
+# 1. Create .env from template with generated secrets
+strut my-app init-secrets --env prod
+#    OR hydrate from a secret manager
+strut my-app secrets hydrate --env prod
 
-### `exec://` trust model
+# 2. Fill in remaining values manually (API keys, domains)
+nano .prod.env
 
-`exec://` runs arbitrary shell commands with the **caller's full privileges**. This is intentional — it's what makes it useful as an escape hatch — but it means you should only hydrate templates you authored or have reviewed.
+# 3. Validate everything is set
+strut my-app secrets validate --env prod
 
-- The command string appears in `ps` output while running.
-- Piped commands (`cmd1 | cmd2`) run in a subshell started by `bash -c`.
-- Multi-line or complex commands should be wrapped in a helper script and called via `exec://my-helper.sh`.
+# 4. Push to VPS
+strut my-app secrets push --env prod
 
-**Do not hydrate a template you didn't write.**
+# 5. Encrypt for safe storage in git
+strut my-app secrets lock --env prod
 
-### Template trust
-
-Treat `.env.template` files the same way you treat shell scripts: they can execute code via `exec://`. Before hydrating a template from an untrusted source (e.g. a forked repo), audit every `exec://` reference.
-
-### File permissions
-
-The output `.env` file is written with mode `0600` (owner read/write only). The write is atomic — strut writes to a temp file in the same directory, then renames it, so a partial write never leaves a truncated file.
-
-### Value safety
-
-Resolved values that contain newlines cause hydration to abort, because multi-line values break `.env` file format. This prevents silently malformed output.
-
-### No value logging
-
-strut never prints resolved secret values to stdout or stderr. The `--dry-run` flag shows which references would be resolved and through which provider, without fetching any values.
-
-## Lifecycle Integration
-
-```
-strut <stack> init-secrets --env prod     # Generate .env with random placeholders
-strut <stack> secrets hydrate --env prod  # Populate from external manager (uses providers)
-strut <stack> secrets validate --env prod # Check required_vars coverage
-strut <stack> secrets push --env prod     # Upload .env to VPS (mode 600)
-strut <stack> secrets diff --env prod     # Compare local vs remote key names (no values)
-strut <stack> secrets pull --env prod     # Download .env from VPS
-strut <stack> secrets status --env prod   # Show local/remote/template/key state
+# 6. Deploy
+strut my-app release --env prod
 ```
 
-## Related
+## File Resolution
 
-- `lib/secrets_providers.sh` — provider registry and built-in implementations
-- `lib/cmd_secrets.sh` — hydrate, push, pull, diff, validate, status
-- `.kiro/specs/secrets-lifecycle/` — design spec and requirements
-- [CLI Reference](https://github.com/gfargo/strut/wiki/CLI-Reference) — full command flags
+strut looks for env files in this order:
+
+1. `stacks/<stack>/.<env>.env` (stack-level)
+2. `<project_root>/.<env>.env` (project-level)
+
+Remote path: `<deploy_dir>/.<env>.env`
+
+## Relationship to Other Tools
+
+| Tool | Purpose |
+|------|---------|
+| `init-secrets` | Generate initial `.env` from template (random values) |
+| `secrets hydrate` | Resolve secret refs from vault/exec/file providers |
+| `secrets push/pull` | Sync `.env` between local and VPS |
+| `secrets diff` | Compare local vs remote |
+| `secrets lock/unlock` | Encrypt/decrypt `.env` at rest |
+| `secrets rotate` | Full rotation cycle (re-gen + validate + push + restart) |
+| `secrets template` | Generate `.env.template` from existing `.env` |
+| `secrets export` | Convert `.env` to docker-secret, k8s-secret, env-json |
+| `ssh:keygen` | Generate deploy keypairs for CI/CD |
+| `ci:init` | Bootstrap CI/CD secrets from topology |
+| `keys env:*` | Rotate/validate individual env vars |
+| `drift detect` | Detect config file drift (broader than just secrets) |
