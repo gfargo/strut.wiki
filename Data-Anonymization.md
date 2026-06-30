@@ -37,7 +37,7 @@ This file is automatically scaffolded (commented out) when you run `strut scaffo
 | `fake_name` | Replace with `User <id>` | `John Smith` → `User 42` |
 | `null` | Set column to NULL | `555-1234` → `NULL` |
 | `mask` | Keep first/last char, mask middle | `4111222233334444` → `4***4` |
-| `hash` | SHA256 hash (preserves uniqueness) | `john@real.com` → `a1b2c3d4...` |
+| `hash` | SHA256 hash on Postgres/MySQL; hex-encoding (`HEX()`) on SQLite, which lacks built-in SHA256 (preserves uniqueness) | `john@real.com` → `a1b2c3d4...` |
 | `fake_address` | Replace with generic address | `123 Main St` → `42 Test Avenue` |
 | `preserve` | Keep original value (no-op) | Use for non-PII columns |
 

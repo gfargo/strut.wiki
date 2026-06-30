@@ -36,7 +36,7 @@ These don't require a stack name:
 | `strut skills [list\|install] [--format <fmt>]` | AI agent context management |
 | `strut audit <host> [user] [key] [port]` | Audit a VPS |
 | `strut audit:list` | List past audits |
-| `strut audit:diff <name_a> <name_b>` | Diff two audit snapshots (since v0.24.0) |
+| `strut audit:diff <host> [user] [key] [port]` | Audit a host and diff against its most recent stored audit (since v0.24.0) |
 | `strut audit:generate <name> --from <dir>` | Generate stack from audit |
 | `strut migrate <host> [user] [port] [key] [--yes]` | Run migration wizard |
 | `strut migrate:status` | Show migration status |

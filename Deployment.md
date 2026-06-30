@@ -117,7 +117,7 @@ This shows the execution plan without making any changes.
 ```bash
 strut my-stack health --env prod --json       # Health checks
 strut my-stack status --env prod              # Container status
-strut my-stack logs my-service --tail 50 --env prod  # Recent logs
+strut my-stack logs my-service --since 30m --env prod  # Recent logs
 ```
 
 ## Pre-Deploy Validation

@@ -20,8 +20,8 @@ strut my-stack local test                              # Run local smoke tests
 
 ```bash
 # Copy env template
-cp stacks/my-stack/.env.template .local.env
-nano .local.env   # Fill in local values
+cp stacks/my-stack/.env.template stacks/my-stack/.env.local
+nano stacks/my-stack/.env.local   # Fill in local values
 ```
 
 ### 2. Start Locally

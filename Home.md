@@ -2,7 +2,7 @@
 
 Generic, installable CLI tool for managing Docker stacks on VPS infrastructure. Deploy, monitor, and operate any number of stacks from a single command line.
 
-**Version:** 0.27.0 · **License:** See [LICENSE](https://github.com/gfargo/strut/blob/main/LICENSE) · **Language:** Bash
+**Version:** 0.28.0 · **License:** See [LICENSE](https://github.com/gfargo/strut/blob/main/LICENSE) · **Language:** Bash
 
 ---
 
@@ -17,7 +17,7 @@ Generic, installable CLI tool for managing Docker stacks on VPS infrastructure. 
 ### Core Concepts
 - [[Architecture]] — How strut works: Strut_Home vs Project_Root, config loading, module system
 - [[Configuration]] — `strut.conf`, `services.conf`, env files, per-stack config
-- [[Multi-Host Topology]] — Managing multiple VPS hosts from one project (since v0.21.0)
+- [[Multi-Host Topology]] — Managing multiple VPS hosts from one project (since v0.22.0)
 - [[CLI Reference]] — Full command reference with examples
 - [[Agent Steering]] — AI agent context: steering docs, operational skills, editor integration
 

@@ -5,16 +5,19 @@ Self-hosted monitoring with Prometheus, Grafana, and Alertmanager for strut stac
 ## Quick Reference
 
 ```bash
-strut monitoring deploy --env prod
-strut monitoring add-target my-stack --env prod
+strut monitoring deploy
+strut monitoring add-target my-stack
 strut monitoring alert-channel add email \
   --to alerts@yourdomain.com \
   --from monitoring@yourdomain.com \
   --resend-api-key re_xxx
 strut monitoring alert-channel test email
-strut monitoring status
-strut monitoring reload
+strut monitoring status --json
 ```
+
+> Monitoring subcommands take **positional** arguments — there is no `--env`
+> flag. `deploy` and `add-target` accept an optional trailing environment name
+> (e.g. `strut monitoring add-target my-stack prod`), defaulting to `prod`.
 
 ## Architecture
 
@@ -31,12 +34,15 @@ strut monitoring reload
 ### Step 1: Deploy
 
 ```bash
-strut monitoring deploy --env prod
+strut monitoring deploy
 ```
+
+On first run this creates the monitoring stack's `.env` from `.env.template`
+and prompts you to configure it.
 
 ### Step 2: Configure Environment
 
-Edit `.monitoring-prod.env`:
+Edit the monitoring stack's `.env` (created from `.env.template` on first deploy):
 
 ```bash
 RESEND_API_KEY=re_xxx
@@ -52,8 +58,8 @@ SLACK_WEBHOOK_URL=https://hooks.slack.com/services/xxx
 ### Step 3: Add Stacks
 
 ```bash
-strut monitoring add-target my-stack --env prod
-strut monitoring add-target another-stack --env prod
+strut monitoring add-target my-stack
+strut monitoring add-target another-stack
 ```
 
 ### Step 4: Access Grafana
@@ -84,16 +90,20 @@ strut monitoring alert-channel add slack \
 
 ```bash
 strut monitoring alert-channel add webhook \
-  --url https://your-service.com/alerts --method POST
+  --url https://your-service.com/alerts
 ```
 
-### Alert Routing by Severity
+### Test a Channel
 
 ```bash
-strut monitoring alert-route critical email,slack
-strut monitoring alert-route warning email
-strut monitoring alert-route info slack
+strut monitoring alert-channel test email
+strut monitoring alert-channel test slack
 ```
+
+### Alert Severity Levels
+
+Default alert rules are labeled by severity, and Alertmanager routes them to the
+channels you've configured:
 
 | Severity | Triggers | Examples |
 |----------|----------|---------|
@@ -125,7 +135,7 @@ groups:
           summary: "High error rate detected"
 ```
 
-Reload: `strut monitoring reload`
+Apply by re-running `strut monitoring deploy` to recreate the stack with the new rules.
 
 ## Pre-configured Dashboards
 
@@ -157,17 +167,19 @@ autossh -M 0 -f -N \
 ### Add Remote Stack
 
 ```bash
-strut monitoring add-target my-stack --env prod --vps vps-2
+strut monitoring add-target my-stack
 ```
+
+`add-target` writes a Prometheus scrape target at
+`stacks/monitoring/prometheus/targets/<stack>.yml`. To point at a remote host,
+edit that file's target address (e.g. the tunneled `localhost:9100` or the
+remote IP).
 
 ## Maintenance
 
-```bash
-strut monitoring update --env prod
-strut monitoring restart --env prod
-strut monitoring backup prometheus --env prod
-strut monitoring backup grafana --env prod
-```
+Re-run `strut monitoring deploy` to pull updated images and recreate the stack.
+Prometheus, Grafana, and Alertmanager data persist in the monitoring stack's
+Docker volumes across redeploys.
 
 ## Security
 

@@ -117,7 +117,7 @@ If the required CLI (`aws` or `b2`) isn't on PATH, strut warns once and treats o
 ```bash
 strut my-stack backup schedule install-defaults --env prod
 strut my-stack backup schedule list --env prod
-strut my-stack backup cleanup --env prod
+strut my-stack backup retention enforce --env prod
 ```
 
 ## Common Workflows

@@ -12,13 +12,23 @@ strut my-stack volumes config --env prod     # Show volume configuration
 
 ## volume.conf
 
-Define volume mappings in `stacks/<stack>/volume.conf`:
+Define volumes in `stacks/<stack>/volume.conf`. The file is **sourced as
+shell**, so use variable assignments — not colon-delimited rows. The engine
+discovers any variable ending in `_PATH` / `_DATA_PATH` as a host path (plus
+the optional `DATA_VOLUME_*` shared device/mount) and reads ownership from a
+`VOLUME_OWNERS` mapping:
 
 ```bash
-# volume_name:host_path:container_path:owner_uid:owner_gid
-postgres_data:/var/lib/postgresql/data:/var/lib/postgresql/data:999:999
-uploads:/app/uploads:/app/uploads:1000:1000
-redis_data:/data:/data:999:999
+# Optional shared data device/mount
+DATA_VOLUME_MOUNT=/mnt/data
+
+# Per-volume host paths (any *_PATH / *_DATA_PATH variable is discovered)
+POSTGRES_DATA_PATH=/mnt/data/postgres
+UPLOADS_PATH=/mnt/data/uploads
+REDIS_DATA_PATH=/mnt/data/redis
+
+# Ownership: "VAR_NAME=uid:gid ..." (space-separated)
+VOLUME_OWNERS="POSTGRES_DATA_PATH=999:999 UPLOADS_PATH=1000:1000 REDIS_DATA_PATH=999:999"
 ```
 
 ## Volume Initialization

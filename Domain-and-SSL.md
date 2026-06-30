@@ -2,19 +2,28 @@
 
 Configure custom domains and SSL/TLS certificates for strut stacks using Let's Encrypt.
 
+strut supports two reverse-proxy backends, selected by the `REVERSE_PROXY`
+setting in `strut.conf` (default `nginx`):
+
+- **nginx** (default) — runs `configure-domain.sh` + certbot on the VPS.
+- **caddy** — updates the stack's `Caddyfile`; Caddy obtains and renews
+  certificates automatically. See [Caddy Backend](#caddy-backend-automatic-https) below.
+
 ## Quick Setup
 
 ```bash
 strut my-stack domain api.example.com admin@example.com --env prod
 ```
 
-This single command:
+With the default **nginx** backend, this single command:
 1. Validates DNS resolves to the correct VPS IP
 2. Generates production-ready nginx reverse proxy config
 3. Obtains a Let's Encrypt certificate via certbot (webroot validation)
 4. Configures HTTPS with HTTP→HTTPS redirect
 5. Adds security headers (HSTS, X-Frame-Options, etc.)
 6. Sets up auto-renewal cron (daily at 3 AM)
+
+(With the **caddy** backend the flow is simpler — see [Caddy Backend](#caddy-backend-automatic-https).)
 
 ### HTTP Only (No SSL)
 
@@ -91,6 +100,50 @@ After running the domain command, customize:
 nano stacks/<stack>/nginx/conf.d/<stack>.conf
 strut my-stack exec "docker compose --project-name prod restart nginx" --env prod
 ```
+
+## Caddy Backend (Automatic HTTPS)
+
+If your stack uses [Caddy](https://caddyserver.com/) as its reverse proxy, set
+`REVERSE_PROXY=caddy` in `strut.conf`. Caddy provisions and renews Let's Encrypt
+certificates **automatically** — there is no certbot, no webroot validation, and
+no renewal cron to manage.
+
+The same command drives the Caddy flow:
+
+```bash
+strut my-stack domain api.example.com admin@example.com --env prod
+```
+
+With the caddy backend, the command:
+1. Updates the stack's `Caddyfile` on the VPS with a site block for the domain
+   (replacing the `# :80 {` placeholder with `api.example.com {`)
+2. Reloads Caddy in place (`caddy reload`) — no downtime
+3. Pulls the updated `Caddyfile` back to `stacks/<stack>/caddy/Caddyfile`
+4. Commits and pushes the change (unless `--skip-ssl` is passed)
+
+Caddy then obtains the certificate on first request and renews it on its own.
+
+### Caddyfile location
+
+The stack's Caddyfile lives at `stacks/<stack>/caddy/Caddyfile` locally (synced
+to the VPS). Customize site blocks there, then re-run the domain command or
+reload Caddy:
+
+```bash
+nano stacks/<stack>/caddy/Caddyfile
+strut my-stack exec \
+  "docker compose --project-name prod exec -T caddy caddy reload --config /etc/caddy/Caddyfile" --env prod
+```
+
+### `--skip-ssl` with Caddy
+
+Because Caddy handles ACME natively, `--skip-ssl` does **not** disable TLS for
+the caddy backend — it only skips the automatic git commit/push of the updated
+`Caddyfile`. To serve plain HTTP with Caddy, configure an `http://` site block
+in the `Caddyfile` directly.
+
+> System-wide Caddy (a shared gateway proxying multiple stacks) is managed
+> separately — see [[Gateway Management]] and [[Certificate Management]].
 
 ## Security Features (Auto-Configured)
 

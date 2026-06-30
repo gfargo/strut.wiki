@@ -14,9 +14,10 @@ Located in `.kiro/steering/`:
 |------|-----------------|
 | `code-conventions.md` | Shell module standards, function naming, error handling, testing patterns |
 | `stack-management.md` | CLI usage, core concepts, essential commands, service profiles |
+| `development-workflow.md` | Development workflow patterns for contributing to strut |
 
 Steering files use frontmatter to control when they're loaded:
-- `inclusion: auto` — always included (stack-management)
+- `inclusion: auto` — always included (stack-management, development-workflow)
 - `inclusion: fileMatch` with `fileMatchPattern` — included when matching files are open (code-conventions loads when editing `lib/*.sh` or `tests/*.bats`)
 
 ### Skills (on-demand)

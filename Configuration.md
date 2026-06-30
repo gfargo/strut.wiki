@@ -142,12 +142,20 @@ Validated by `validate_env_file` before deployment. Optional — if the file doe
 
 ### volume.conf
 
-Volume path mappings and ownership:
+Volume paths and ownership. Sourced as a shell file: the engine discovers
+variables ending in `_PATH` / `_DATA_PATH` (plus the optional `DATA_VOLUME_*`
+device mount) and reads ownership from a `VOLUME_OWNERS` mapping:
 
 ```bash
-# volume_name:host_path:container_path:owner
-postgres_data:/var/lib/postgresql/data:/var/lib/postgresql/data:999:999
-uploads:/app/uploads:/app/uploads:1000:1000
+# Optional shared data device/mount
+DATA_VOLUME_MOUNT=/mnt/data
+
+# Per-volume host paths (any *_PATH / *_DATA_PATH variable is discovered)
+POSTGRES_DATA_PATH=/mnt/data/postgres
+UPLOADS_PATH=/mnt/data/uploads
+
+# Ownership: "VAR_NAME=uid:gid ..." (space-separated)
+VOLUME_OWNERS="POSTGRES_DATA_PATH=999:999 UPLOADS_PATH=1000:1000"
 ```
 
 ### repos.conf

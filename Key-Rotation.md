@@ -111,9 +111,9 @@ strut my-stack ssh:keygen --name ci --env prod
 ```
 
 This will:
-1. Generate an ED25519 keypair named `ci` (stored locally at `keys/ci` and `keys/ci.pub`)
+1. Generate an ED25519 keypair named `ci` (stored locally at `~/.ssh/strut_<host>_ci` and `~/.ssh/strut_<host>_ci.pub`)
 2. Append the public key to the VPS host's `authorized_keys`
-3. Record the fingerprint in `keys/ssh-keys.json`
+3. Display the key fingerprint for verification
 
 The `--name` flag lets you maintain multiple deploy keys per stack (e.g. `ci`, `backup-agent`, `monitoring`).
 
@@ -127,7 +127,9 @@ This reads the stack's `required_vars`, the generated deploy key, and host conne
 
 | Provider | Secrets Target |
 |----------|---------------|
-| `github` | GitHub Actions repository secrets (via `gh` CLI) |
+| `github` | GitHub Actions repository secrets (via `gh` CLI) — default |
+| `gitlab` | GitLab CI/CD variables (via `glab` CLI) |
+| `manual` | Prints the secrets for manual entry (no provider write) |
 
 Use `--dry-run` to preview without writing:
 

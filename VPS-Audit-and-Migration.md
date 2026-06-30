@@ -7,7 +7,7 @@ Audit existing VPS Docker setups and migrate them to strut management.
 ```bash
 # Audit a VPS
 strut audit 192.168.1.100 ubuntu
-strut audit my-vps deploy 2222 ~/.ssh/my-key
+strut audit my-vps deploy ~/.ssh/my-key 2222
 
 # Run migration wizard (interactive)
 strut migrate 192.168.1.100 ubuntu
