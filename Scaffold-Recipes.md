@@ -32,6 +32,9 @@ result is ready to customize.
 | `static-site` | Static site served by Caddy with auto TLS (Let's Encrypt) |
 | `python-api` | FastAPI + Postgres with `/health` DB ping |
 | `next-postgres` | Next.js app + Postgres + Caddy reverse proxy |
+| `minecraft` | Minecraft Java server (`itzg/minecraft-server`) |
+| `pihole` | Pi-hole v6 network-wide DNS + ad blocker |
+| `nextcloud` | Nextcloud + Postgres with a nightly backup schedule |
 
 Each ships with a `README.md` that explains the specific setup steps
 (e.g. point DNS, set `output: 'standalone'` in Next.js config).
