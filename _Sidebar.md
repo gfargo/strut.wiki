@@ -18,6 +18,7 @@
 **Operations**
 - [[Deployment]]
 - [[Ship and Rebuild]]
+- [[GitHub Actions]]
 - [[Remote Host Setup]]
 - [[Provisioning]]
 - [[Blue-Green Deploy]]
