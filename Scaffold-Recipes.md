@@ -35,6 +35,18 @@ result is ready to customize.
 | `minecraft` | Minecraft Java server (`itzg/minecraft-server`) |
 | `pihole` | Pi-hole v6 network-wide DNS + ad blocker |
 | `nextcloud` | Nextcloud + Postgres with a nightly backup schedule |
+| `jellyfin` | Jellyfin media server (Plex alternative, FOSS) |
+| `immich` | Immich photo & video backup (Google Photos alternative) with Postgres + Redis + ML |
+| `vaultwarden` | Vaultwarden — Bitwarden-compatible password manager |
+| `n8n` | n8n workflow automation (Zapier / Make.com alternative) |
+| `uptime-kuma` | Uptime Kuma — self-hosted uptime monitor |
+| `homeassistant` | Home Assistant — open-source home automation |
+| `gitea` | Gitea — self-hosted Git service (lightweight GitHub alternative) |
+| `umami` | Umami — privacy-friendly analytics (Google Analytics alternative) with Postgres |
+| `wg-easy` | WireGuard Easy — self-hosted WireGuard VPN with a web UI |
+| `paperless-ngx` | Paperless-ngx — self-hosted document management with OCR (Postgres + Redis + Gotenberg + Tika) |
+| `audiobookshelf` | Audiobookshelf — self-hosted audiobook & podcast server |
+| `ghost` | Ghost — self-hosted blog + newsletter platform with MySQL |
 
 Each ships with a `README.md` that explains the specific setup steps
 (e.g. point DNS, set `output: 'standalone'` in Next.js config).
