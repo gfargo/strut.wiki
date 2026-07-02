@@ -13,6 +13,7 @@ strut status-all --env prod                               # Dashboard across eve
 strut status-all --env prod --json                        # Same, JSON for scripts
 strut doctor                                              # Environment-level checks (Docker, SSH keys, tools)
 strut doctor --check-vps                                  # + SSH reachability for each env file
+strut doctor --deep                                       # + full VPS preflight (Docker version, disk, memory, ports 80/443, sudo)
 ```
 
 `status-all` (since v0.11.0) is the fastest way to see which stacks are running — it reads container state, newest rollback snapshot, newest backup, and cached drift metrics without running full health probes. Exit 1 if any stack is `down` or `degraded`.

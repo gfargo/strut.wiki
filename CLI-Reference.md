@@ -41,7 +41,7 @@ These don't require a stack name:
 | `strut migrate <host> [user] [port] [key] [--yes]` | Run migration wizard |
 | `strut migrate:status` | Show migration status |
 | `strut monitoring <subcommand>` | Monitoring stack management |
-| `strut doctor [--check-vps] [--json] [--fix]` | Diagnostic environment check (includes SSH key perms) |
+| `strut doctor [--check-vps] [--deep] [--json] [--fix]` | Diagnostic environment check (`--deep` runs a full preflight against every configured VPS — Docker, disk, memory, ports, sudo) |
 | `strut status-all [--env <name>] [--json]` | Dashboard showing every stack at once (since v0.11.0) |
 | `strut posture [--stack <name>] [--category <c>] [--fail-on <lvl>] [--json]` | Security/ops posture check (since v0.11.0) |
 | `strut group list\|show\|add\|remove\|<name> <cmd>` | Stack group dispatcher (since v0.15.0) |
