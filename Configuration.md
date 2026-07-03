@@ -42,6 +42,9 @@ BLUE_GREEN_DRAIN=60
 
 # Banner text in deploy/release output
 BANNER_TEXT=my-project
+
+# Re-apply sql/init/*.sql on every deploy (default: false, since v0.29.0)
+RUN_DB_SCHEMA_ON_DEPLOY=false
 ```
 
 Created by `strut init` and read by `lib/config.sh` on every invocation.
@@ -211,6 +214,19 @@ users.name=fake_name
 users.phone=null
 payments.card_number=mask
 ```
+
+## Additional Config Keys (since v0.29.0)
+
+| Key | Default | Description |
+|-----|---------|-------------|
+| `RUN_DB_SCHEMA_ON_DEPLOY` | `false` | Re-apply `sql/init/*.sql` on every deploy (idempotent schema application) |
+
+### Environment Variables
+
+| Variable | Description |
+|----------|-------------|
+| `STRUT_PROJECT` | Override project root detection (bypass `find_project_root()` walk) |
+| `STRUT_NO_UPDATE_CHECK=1` | Suppress the periodic update-check nag |
 
 ## Config Loading Order
 

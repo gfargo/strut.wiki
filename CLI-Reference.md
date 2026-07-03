@@ -14,8 +14,12 @@ strut <stack> <command> [--env <env>] [options]
 | `--services <profile>` | Service profile: `messaging`, `ui`, `full` |
 | `--json` | JSON output (where supported) |
 | `--dry-run` | Preview destructive operations without executing |
+| `--force-clean` | Allow git clean to delete untracked VPS files (bypass data-loss guard) |
+| `--confirm-data-move` | Proceed even when volume-defining vars changed (data may be lost) |
 | `--no-tui` | Disable the interactive TUI (since v0.19.0) |
 | `STRUT_NO_TUI=1` | Env-var equivalent of `--no-tui` (since v0.19.0) |
+| `STRUT_PROJECT` | Override project root detection (env var) |
+| `STRUT_NO_UPDATE_CHECK=1` | Suppress the version update nag (env var) |
 
 ## Top-Level Commands
 
@@ -31,6 +35,7 @@ These don't require a stack name:
 | `strut help <plugin>` | Show a project plugin's help text (since v0.17.0) |
 | `strut scaffold <name> [--recipe <recipe>]` | Create a new stack from templates (optionally from a recipe, since v0.18.0) |
 | `strut scaffold list [--json]` | List available scaffold recipes (since v0.18.0) |
+| `strut sync [<host>\|--all] [--env <name>] [--dry-run] [--force-clean]` | Sync VPS checkout with origin (fetch + reset). Resolves hosts via topology alias or env files. (since v0.29.0) |
 | `strut upgrade` | Upgrade strut to latest version |
 | `strut --version` | Show installed version |
 | `strut skills [list\|install] [--format <fmt>]` | AI agent context management |

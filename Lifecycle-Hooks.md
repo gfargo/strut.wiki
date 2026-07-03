@@ -12,6 +12,8 @@ Drop an executable script into `stacks/<stack>/hooks/<event>.sh` and strut runs 
 | `post_deploy` | After `deploy_stack` succeeds | `warn`, continue |
 | `pre_backup` | Before any backup runs | **aborts backup** |
 | `post_backup` | After backup succeeds | `warn`, continue |
+| `pre_migrate` | Before database migration runs (since v0.29.0) | **aborts migration** |
+| `post_migrate` | After database migration succeeds (since v0.29.0) | `warn`, continue |
 | `on_health_fail` | After a health check fails | `warn`, continue |
 | `on_drift_detected` | When drift is detected | `warn`, continue |
 
@@ -79,6 +81,14 @@ rsync -a --partial "$CMD_STACK_DIR/backups/" offsite:/backups/"$CMD_STACK"/
 ```
 
 (For S3/R2/B2 use [[Database Backups]]' built-in offsite sync instead.)
+
+## Idempotent Schema Application (since v0.29.0)
+
+Set `RUN_DB_SCHEMA_ON_DEPLOY=true` in `strut.conf` to re-apply `sql/init/*.sql` on every deploy. The schema files should be written idempotently (`CREATE TABLE IF NOT EXISTS`, etc.) so repeated runs are safe. This fires the `pre_migrate` / `post_migrate` hooks.
+
+## Blue-Green Parity (since v0.29.0)
+
+Blue-green deploys now fire the `first_run` hook on the new color, matching the behavior of standard deploys. Previously `first_run` only executed during in-place deployments.
 
 ## Enabling & Disabling
 

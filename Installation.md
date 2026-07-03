@@ -41,6 +41,34 @@ curl -fsSL https://raw.githubusercontent.com/gfargo/strut/main/install.sh | bash
 
 Both methods pull the latest from the configured branch and preserve your project files.
 
+## Upgrade Details (since v0.29.0)
+
+`strut upgrade` is install-method-aware. It detects how strut was installed and uses the appropriate mechanism:
+
+| Install method | Upgrade behavior |
+|----------------|-----------------|
+| git (default) | `git pull` on `STRUT_HOME` |
+| Homebrew | `brew upgrade gfargo/tap/strut` |
+| Unknown | Prints guidance to re-run the installer |
+
+### Homebrew Tap
+
+```bash
+brew install gfargo/tap/strut
+```
+
+After installing via Homebrew, `strut upgrade` delegates to `brew upgrade` automatically.
+
+### Suppressing the Update Check
+
+strut checks for new versions on every invocation (once per 24 hours). To silence the nag:
+
+```bash
+export STRUT_NO_UPDATE_CHECK=1
+```
+
+Or pass the variable inline: `STRUT_NO_UPDATE_CHECK=1 strut my-stack deploy --env prod`.
+
 ## Uninstall
 
 ```bash

@@ -211,6 +211,26 @@ strut my-stack migrate neo4j --down 1 --env prod      # Rollback one
 4. Keep `services.conf` up to date — it drives health checks
 5. Use `required_vars` to catch missing env vars before deploy
 
+## Data Safety (since v0.29.0)
+
+### Git Clean Guard
+
+strut now dry-runs `git clean` on the VPS checkout before executing the actual clean. If untracked, non-ignored paths are found, the operation aborts with a message listing the affected files and guidance on how to resolve them. This prevents accidental deletion of runtime data that lives inside the checkout.
+
+Override with `--force-clean` when you're certain the untracked files are safe to remove.
+
+### Volume Guard (volguard)
+
+Before deploying, strut compares volume-defining environment variables (any var ending in `_PATH`, `_DATA_PATH`, or `DATA_VOLUME_*`) between the local env file and the remote. If values differ, the deploy aborts with a warning that data may be orphaned or lost.
+
+Override with `--confirm-data-move` when an intentional volume relocation is planned.
+
+### Best Practices
+
+- Store persistent data outside the checkout directory, or add bind-mount paths to `.gitignore`.
+- Review `strut <stack> diff --env prod` before deploying to catch volume path changes early.
+- See [Git Clean Safety](#git-clean-safety) for a deeper walkthrough of the guard behavior.
+
 ## Related Pages
 
 - [[Ship and Rebuild]] — Commit/push/rebuild in one step; image builds on remote

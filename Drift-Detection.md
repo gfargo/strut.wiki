@@ -15,6 +15,10 @@ strut my-stack drift auto-fix enable --env prod     # Enable auto-fix
 strut my-stack drift auto-fix disable --env prod    # Disable auto-fix
 ```
 
+## Commit Staleness (since v0.29.0)
+
+`drift detect` now also checks whether the VPS checkout is behind origin. If the remote branch has commits that haven't been pulled, strut reports this as drift (commit staleness). This catches cases where a deploy was skipped or a `strut sync` hasn't run yet.
+
 ## Common Causes of Drift
 
 - Manual changes on VPS (emergency hotfixes, experiments)
