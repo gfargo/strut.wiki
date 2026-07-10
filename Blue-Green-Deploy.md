@@ -26,14 +26,18 @@ Flow:
 2. Pre-deploy validation    — strut validate + pre_deploy hook (opt-out: --skip-validation)
 3. Registry auth            — shared with standard deploy
 4. Start <new color>        — pull images, up -d under <stack>-<env>-<new>
-5. Health gate              — poll health_run_all until green or timeout
+5. Health gate              — poll the new color's own containers until healthy or timeout
 6. Swap proxy               — BLUE_GREEN_PROXY_HOOK or built-in reload
 7. Drain <old color>        — wait BLUE_GREEN_DRAIN seconds
-8. Stop <old color>         — compose down --remove-orphans (volumes retained)
+8. Stop <old color>         — compose stop (containers kept, not removed — see below)
 9. Mark active              — write stacks/<stack>/.bluegreen
 ```
 
 If step 5 fails, strut tears down the new color (`down --remove-orphans --volumes`), emits a `deploy.failed` event, and exits non-zero. The old color is never touched, so traffic keeps flowing on the last known-good version.
+
+Step 8 deliberately uses `stop`, not `down`: `down` removes the containers, severing the container↔image binding a later rollback depends on — a subsequent `up -d` would then recreate from whatever the compose file's tag currently resolves to (possibly a since-moved mutable tag), not what was actually running. `stop` leaves the containers (and volumes) in place so rollback's `up -d` just restarts them on their original image.
+
+**Health gate details:** a single healthy snapshot isn't trustworthy — `up -d` returns as soon as a container reaches "running", which can be a moment before a crash-looping entrypoint actually exits. The gate requires two consecutive healthy polls (3s apart) before trusting a deploy, and additionally checks each container's Docker `RestartCount`: any nonzero count resets the gate, since that's a persistent signal that survives even if the container happens to be back in a "running" state between polls when the gate checks it.
 
 ## State File
 

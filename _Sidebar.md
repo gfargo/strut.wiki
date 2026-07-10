@@ -14,11 +14,13 @@
 - [[Multi-Host Topology]]
 - [[CLI Reference]]
 - [[Agent Steering]]
+- [[MCP Server]]
 
 **Operations**
 - [[Deployment]]
 - [[Ship and Rebuild]]
 - [[GitHub Action]]
+- [[Webhook Automation]]
 - [[Remote Host Setup]]
 - [[Provisioning]]
 - [[Blue-Green Deploy]]

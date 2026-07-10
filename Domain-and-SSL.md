@@ -31,6 +31,33 @@ With the default **nginx** backend, this single command:
 strut my-stack domain api.example.com admin@example.com --skip-ssl --env prod
 ```
 
+## Automatic Provisioning on Deploy (since v0.32.0)
+
+`strut <stack> domain` above is the manual, one-time setup command. Separately, strut can auto-provision certs as part of every deploy, without you running `domain` at all — useful when domains are declared alongside the stack itself rather than configured out-of-band.
+
+After a successful deploy and health check, strut looks for a domain in this order:
+
+1. Compose label `strut.domain` on any service
+2. `DOMAIN` env var (single domain)
+3. `DOMAINS` env var (comma-separated list)
+4. `VIRTUAL_HOST` env var (nginx-proxy convention, comma-separated)
+
+If found, and `AUTO_SSL` isn't explicitly disabled, strut checks whether a valid cert already exists (skips if it has more than 30 days left), verifies the domain actually resolves to the VPS IP (skips with a warning on mismatch — never fights your DNS), then runs `certbot certonly --webroot` (falling back to `--standalone` if the webroot isn't writable).
+
+```bash
+# .env or strut.conf
+AUTO_SSL=true            # default
+SSL_EMAIL=admin@example.com   # required — no email means auto-SSL silently skips
+DOMAIN=api.example.com
+```
+
+```bash
+# Opt out for a stack that manages its own certs
+AUTO_SSL=false
+```
+
+This complements, but doesn't replace, the manual `domain` command — use whichever fits how you already declare domains for a given stack. Both end up in the same place (a certbot-issued cert renewed on the usual cadence).
+
 ## Prerequisites
 
 ### 1. DNS A Record

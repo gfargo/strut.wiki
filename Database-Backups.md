@@ -20,6 +20,9 @@ strut my-stack db:pull --env prod --download-only
 # Push local data to production (⚠️ overwrites remote)
 strut my-stack db:push postgres --env prod --file backups/postgres-20260303.sql
 strut my-stack db:push postgres --env prod --file backups/postgres.sql --dry-run
+
+# Rehearse a restore without touching the live database (since v0.31.0)
+strut my-stack restore backups/postgres-20260701.sql --env prod --dry-run
 ```
 
 ## Backup Verification
@@ -34,6 +37,33 @@ strut my-stack backup verify-all --env prod
 # View health scores (0-100)
 strut my-stack backup health --env prod
 ```
+
+## Restore Rehearsal (since v0.31.0)
+
+`restore --dry-run` doesn't just print a plan — for Postgres it actually rehearses the restore:
+
+1. Creates a scratch database (`_strut_rehearsal_<pid>_<timestamp>`)
+2. Restores the dump into the scratch database (transparently handles `.gz`)
+3. Compares table row counts, scratch vs live, and prints a diff table
+4. Drops the scratch database
+
+```bash
+strut my-stack restore backups/postgres-20260701.sql --env prod --dry-run
+```
+
+```
+  TABLE                        LIVE   SCRATCH STATUS
+  ─────                        ────   ─────── ──────
+  users                        1000   1000    =
+  posts                         500    500    =
+  comments                     2000   2000    =
+
+✓ Rehearsal complete — dump restores cleanly, row counts match live
+```
+
+The live database is never touched — only the scratch database is created and dropped. This is the fastest way to answer "does this backup actually restore?" without a maintenance window. Row-count mismatches are expected (and just a warning, not a failure) if data has genuinely changed since the backup was taken — the point is confirming the dump *applies cleanly*, not that it's byte-identical to current state.
+
+Other engines (MySQL, Neo4j, SQLite) don't have rehearsal support yet — `--dry-run` on those prints a note and exits without restoring anything.
 
 ## Scheduling & Retention
 

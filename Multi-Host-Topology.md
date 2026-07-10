@@ -73,6 +73,40 @@ topology_list_stacks compass # List stacks on a specific host
 topology_resolve_host plane  # Output: gfargo compass.local 22 ~/.ssh/id_rsa
 ```
 
+## Fleet Status (since v0.31.0)
+
+`strut fleet status` reads every host in `[hosts]`, connects over SSH, and reports each one's git sync state in a single table — the fastest way to answer "is anything behind?" across a whole fleet without deploying to find out.
+
+```bash
+strut fleet status
+```
+
+```
+  HOST      BRANCH   BEHIND AHEAD DIRTY HEAD
+  ────      ──────   ────── ───── ───── ────
+  prod      main          0     0     0 abc1234
+  staging   main          5     0     3 def5678
+```
+
+- **BEHIND/AHEAD** — commits the host's checkout is behind/ahead of `origin`
+- **DIRTY** — count of modified/untracked files (0 = clean checkout)
+- **HEAD** — current commit, short SHA
+
+```bash
+strut fleet status --json
+```
+
+```json
+{
+  "hosts": [
+    { "host": "prod", "status": "ok", "branch": "main", "behind": 0, "ahead": 0, "dirty": 0, "head_sha": "abc1234567..." },
+    { "host": "staging", "status": "unreachable" }
+  ]
+}
+```
+
+An unreachable host reports `"status": "unreachable"` rather than failing the whole command — useful for a scheduled check where one flaky host shouldn't hide drift on the others. Pair with `strut sync <host>` (or `--all`) to bring a behind/dirty host back in line.
+
 ## Backward compatibility
 
 The `[hosts]` and `[stacks]` sections are entirely optional. Projects without them work exactly as before — `VPS_HOST` and friends come from the env file or `services.conf`.

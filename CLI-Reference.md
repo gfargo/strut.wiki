@@ -36,6 +36,12 @@ These don't require a stack name:
 | `strut scaffold <name> [--recipe <recipe>]` | Create a new stack from templates (optionally from a recipe, since v0.18.0) |
 | `strut scaffold list [--json]` | List available scaffold recipes (since v0.18.0) |
 | `strut sync [<host>\|--all] [--env <name>] [--dry-run] [--force-clean]` | Sync VPS checkout with origin (fetch + reset). Resolves hosts via topology alias or env files. (since v0.29.0) |
+| `strut fleet status [--json]` | Git sync state (branch, ahead/behind, dirty, HEAD sha) across every `[hosts]` in topology (since v0.31.0) |
+| `strut webhook poll [--interval <sec>] [--branch <name>] [--stack <name>] [--once]` | Poll origin, auto-deploy stacks affected by new commits (since v0.32.0) |
+| `strut webhook serve [--port <N>] [--secret <hmac>] [--branch <name>]` | HTTP receiver for GitHub/GitLab push events (HMAC-verified) (since v0.32.0) |
+| `strut webhook install [--mode poll\|serve] [--interval <sec>] [--port <N>]` | Generate a systemd unit for persistent webhook operation (since v0.32.0) |
+| `strut mcp serve` | Start the MCP server on stdio for AI agent integration (since v0.33.0) |
+| `strut mcp install [--host <editor>]` | Write MCP config for your editor (via agent-add, or Kiro-only jq fallback) (since v0.33.0) |
 | `strut upgrade` | Upgrade strut to latest version |
 | `strut --version` | Show installed version |
 | `strut skills [list\|install] [--format <fmt>]` | AI agent context management |
@@ -87,7 +93,7 @@ All require: `strut <stack> <command> [--env <name>]`
 |---------|-------------|
 | `backup [postgres\|neo4j\|mysql\|sqlite\|all]` | Create backups |
 | `backup offsite <status\|sync\|list\|restore <file>>` | Offsite backup sync to S3/R2/B2 (since v0.16.0) |
-| `restore <file>` | Restore from backup file |
+| `restore <file> [--dry-run] [--target-env <env>]` | Restore from backup file. `--dry-run` (Postgres only, since v0.31.0) rehearses into a scratch DB, diffs row counts vs live, then drops it — never touches the live database |
 | `db:pull [type] [--download-only] [--file <name>]` | Pull backup from VPS, restore locally |
 | `db:push [type] [--upload-only] [--file <name>]` | Push local backup to VPS, restore remotely |
 | `db:schema [apply\|verify\|all]` | Apply or verify Postgres schema SQL |
@@ -98,7 +104,7 @@ All require: `strut <stack> <command> [--env <name>]`
 | Command | Description |
 |---------|-------------|
 | `validate` | Validate all config files against expected schemas |
-| `drift [detect\|report\|fix\|auto-fix\|history]` | Configuration drift detection |
+| `drift [detect\|report\|fix\|auto-fix\|history\|images]` | Configuration drift detection. `images [--json]` (since v0.31.0) flags containers whose running image digest no longer matches what their tag currently resolves to on the registry |
 | `keys <subcommand>` | Key management (SSH, API, env, db, GitHub) |
 | `secrets push\|pull\|diff\|validate` | Sync .env files to/from VPS (since v0.26.0) |
 | `secrets hydrate` | Resolve vault/exec/file references in .env.template → .env (since v0.27.0) |
@@ -112,7 +118,7 @@ All require: `strut <stack> <command> [--env <name>]`
 | `ssh:keygen [--name <label>] [--type <ed25519\|rsa>]` | Generate deploy keypair + authorize on host (since v0.24.0) |
 | `ci:init [--provider <name>] [--repo <owner/repo>] [--key-name <label>] [--dry-run] [--yes]` | Bootstrap CI/CD secrets for the stack (since v0.27.0) |
 | `volumes [status\|init\|config]` | Volume management |
-| `domain <domain> <email> [--skip-ssl]` | Configure domain and SSL |
+| `domain <domain> <email> [--skip-ssl]` | Configure domain and SSL. Deploys also auto-provision Let's Encrypt certs when `AUTO_SSL=true` (default) and a domain is detected from a compose label or `DOMAIN`/`DOMAINS`/`VIRTUAL_HOST` (since v0.32.0) — see [[Domain and SSL]] |
 | `cert:renew [--dry-run]` | Renew Tailscale HTTPS certificates on a host (since v0.24.0) |
 | `cert:status` | Show certificate expiry dates (since v0.24.0) |
 | `rollback [--list] [--dry-run]` | Roll back to previous deploy snapshot (blue-green: flips active color, since v0.20.0) |
@@ -374,4 +380,23 @@ strut my-stack ci:init --dry-run                 # Preview what secrets would be
 strut my-stack backup offsite status --env prod
 strut my-stack backup offsite sync --env prod
 strut my-stack backup offsite list --env prod
+
+# Non-destructive restore rehearsal (Postgres) — never touches the live DB
+strut my-stack restore backups/postgres-20260701.sql --env prod --dry-run
+
+# Fleet sync state across every configured host
+strut fleet status
+strut fleet status --json
+
+# Stale image-digest detection (mutable tag moved on the registry since deploy)
+strut my-stack drift images --env prod --json
+
+# Webhook push-to-deploy
+strut webhook poll --once                                    # single check, e.g. from cron
+strut webhook serve --port 9876 --secret "$WEBHOOK_SECRET"   # HTTP receiver
+strut webhook install --mode poll > strut-webhook.service    # generate a systemd unit
+
+# MCP server for AI agent integration
+strut mcp install --host cursor       # write MCP config for a specific editor
+strut mcp install                     # interactive editor picker
 ```
