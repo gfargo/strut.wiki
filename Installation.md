@@ -1,25 +1,38 @@
 # Installation
 
-Install strut on macOS or Linux with a single command. No build step — it's a pure bash application that clones from git and symlinks to your PATH.
+Install strut on macOS or Linux. No build step — it's a pure bash application, so there's nothing to compile either way.
 
-## Quick Install
+## Choose an Install Method
+
+strut installs one of two ways. Pick whichever fits how you manage tools on this machine — both are fully supported and `strut upgrade` works correctly either way.
+
+| | Git-based | Homebrew |
+|---|---|---|
+| **Command** | `install.sh` (curl one-liner, below) | `brew install gfargo/tap/strut` |
+| **Best for** | Most users — fastest path, works anywhere bash + git do | You already manage CLI tools with `brew` |
+| **Installs to** | `~/.strut` (configurable) | Homebrew's standard prefix |
+| **Upgrade** | `strut upgrade` runs `git pull` | `strut upgrade` runs `brew upgrade` |
+
+---
+
+## Option 1: Git-based Install
+
+Clones strut to `~/.strut` and symlinks the `strut` binary onto your `PATH`.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/gfargo/strut/main/install.sh | bash
 ```
 
-This clones strut to `~/.strut` and symlinks the `strut` binary to your PATH.
-
-## Manual Install
+**Prefer not to pipe a script into bash, or want to review it first?** Do the same thing by hand:
 
 ```bash
 git clone https://github.com/gfargo/strut.git ~/.strut
 export PATH="$HOME/.strut:$PATH"
 ```
 
-Add the PATH export to your shell profile (`~/.bashrc`, `~/.zshrc`, etc.) to persist it.
+Add the `PATH` export to your shell profile (`~/.bashrc`, `~/.zshrc`, etc.) to persist it. This is exactly what the installer script does — no functional difference, just automated vs. by hand.
 
-## Environment Variables
+### Environment Variables
 
 The installer respects these environment variables:
 
@@ -29,35 +42,39 @@ The installer respects these environment variables:
 | `STRUT_REPO` | `https://github.com/gfargo/strut.git` | Git repository URL |
 | `STRUT_BRANCH` | `main` | Branch to install from |
 
-## Upgrade
+---
 
-```bash
-# Using the CLI
-strut upgrade
-
-# Or re-run the installer
-curl -fsSL https://raw.githubusercontent.com/gfargo/strut/main/install.sh | bash
-```
-
-Both methods pull the latest from the configured branch and preserve your project files.
-
-## Upgrade Details (since v0.29.0)
-
-`strut upgrade` is install-method-aware. It detects how strut was installed and uses the appropriate mechanism:
-
-| Install method | Upgrade behavior |
-|----------------|-----------------|
-| git (default) | `git pull` on `STRUT_HOME` |
-| Homebrew | `brew upgrade gfargo/tap/strut` |
-| Unknown | Prints guidance to re-run the installer |
-
-### Homebrew Tap
+## Option 2: Homebrew
 
 ```bash
 brew install gfargo/tap/strut
 ```
 
-After installing via Homebrew, `strut upgrade` delegates to `brew upgrade` automatically.
+`strut upgrade` automatically detects the Homebrew install and delegates to `brew upgrade gfargo/tap/strut` — no extra setup needed.
+
+---
+
+## Upgrade
+
+```bash
+strut upgrade
+```
+
+`strut upgrade` is install-method-aware (since v0.29.0): it detects how strut was installed and uses the matching mechanism automatically.
+
+| Install method | Upgrade behavior |
+|----------------|-----------------|
+| Git-based (default) | `git pull` on `STRUT_HOME` |
+| Homebrew | `brew upgrade gfargo/tap/strut` |
+| Unknown | Prints guidance to re-run the installer |
+
+If you installed via the git-based method, re-running the installer also works:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/gfargo/strut/main/install.sh | bash
+```
+
+Both preserve your project files — only the `~/.strut` engine is updated.
 
 ### Suppressing the Update Check
 
@@ -71,13 +88,18 @@ Or pass the variable inline: `STRUT_NO_UPDATE_CHECK=1 strut my-stack deploy --en
 
 ## Uninstall
 
+**Git-based install:**
 ```bash
 curl -fsSL https://raw.githubusercontent.com/gfargo/strut/main/install.sh | bash -s -- --uninstall
 ```
-
 This removes the symlink and deletes `~/.strut`. Your project directories (stacks, configs, env files) are not touched.
 
-## Symlink Behavior
+**Homebrew install:**
+```bash
+brew uninstall gfargo/tap/strut
+```
+
+## Symlink Behavior (git-based install)
 
 The installer creates a symlink to the `strut` binary:
 - If `/usr/local/bin` is writable → symlinks there
@@ -85,18 +107,9 @@ The installer creates a symlink to the `strut` binary:
 
 ## AI Agent Skills
 
-strut ships with Kiro skills for operational workflows. After installation:
+strut ships with skills for operational workflows, installed separately via `strut skills install --format <editor>` (see [Agent Steering](Agent-Steering)) — this is independent of which method you used to install the CLI itself.
 
-```bash
-# Copy skills to your project
-cp -r ~/.strut/.kiro/skills/ <your-project>/.kiro/skills/strut/
-
-# Or symlink (auto-updates with strut upgrade)
-mkdir -p <your-project>/.kiro/skills
-ln -s ~/.strut/.kiro/skills <your-project>/.kiro/skills/strut
-```
-
-Use `--no-skills` to suppress the skills notice during install:
+The installer prints a one-time reminder about this after install; suppress it with:
 ```bash
 curl -fsSL https://raw.githubusercontent.com/gfargo/strut/main/install.sh | bash -s -- --no-skills
 ```
