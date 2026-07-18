@@ -82,6 +82,8 @@ All require: `strut <stack> <command> [--env <name>]`
 | Command | Description |
 |---------|-------------|
 | `health [--json]` | Run health checks against `services.conf` |
+| `briefing [--json]` | One-call situation report: aggregates health, drift, image staleness, pending diff, and backup health into an overall posture (`ok`/`warn`/`critical`) plus prioritized actions. Exit code reflects posture (since v0.41.0) |
+| `preflight [--json]` | Deploy go/no-go verdict (`GO`/`CAUTION`/`NO-GO`) fusing pending diff, config drift, current health, and backup freshness, with reasons. Exits 0/1/2 (since v0.41.0) |
 | `logs [service] [--follow] [--since <dur>]` | View service logs |
 | `logs:download [service] [--since <dur>]` | Download logs to local filesystem (since v0.23.0) |
 | `logs:rotate` | Rotate log files on VPS (since v0.23.0) |

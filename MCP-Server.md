@@ -73,6 +73,10 @@ Every tool operates on the current project (wherever the MCP client's working di
 | `strut_drift_images` | Check for stale container image digests | `stack` |
 | `strut_diff` | Preview pending changes vs VPS | `stack` |
 | `strut_backup_health` | Backup health scores for a stack | `stack` |
+| `strut_briefing` | One-call situation report: posture + prioritized actions across every check above (since v0.41.0) | `stack` (`env` optional, default `prod`) |
+| `strut_preflight` | Deploy go/no-go verdict — `GO`/`CAUTION`/`NO-GO` — with reasons (since v0.41.0) | `stack` (`env` optional, default `prod`) |
+
+`strut_briefing` and `strut_preflight` are **synthesis** tools: each fans out several of the read-only checks above and returns a single normalized posture (or verdict) plus the exact remediation command for every finding — so an agent can answer "how is this stack doing?" or "is it safe to deploy right now?" in one call instead of six. They run no state-changing operations, so they're auto-approved alongside the other read-only tools.
 
 ### Write (agent should confirm before calling)
 
