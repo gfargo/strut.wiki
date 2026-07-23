@@ -69,7 +69,7 @@ All require: `strut <stack> <command> [--env <name>]`
 | Command | Description |
 |---------|-------------|
 | `release [--services <profile>]` | Full VPS release: update repo → migrate → deploy → verify |
-| `deploy [--services <profile>] [--pull-only] [--skip-validation] [--force-unlock] [--no-lock] [--blue-green\|--standard] [--force-local]` | Deploy stack containers (concurrency-locked since v0.13.0; blue-green since v0.20.0) |
+| `deploy [--services <profile>] [--pull-only] [--skip-validation] [--skip-health-gate] [--force-unlock] [--no-lock] [--blue-green\|--standard] [--force-local]` | Deploy stack containers (concurrency-locked since v0.13.0; blue-green since v0.20.0; health-gated since v0.42.0) |
 | `rebuild [--no-cache] [--pull]` | Build images on target + deploy (since v0.22.0) |
 | `ship [--message <msg>] [-m <msg>] [--no-commit] [--no-push] [--no-cache]` | Commit, push, and rebuild on remote in one step (since v0.22.0) |
 | `stop [--volumes] [--timeout N]` | Stop running containers |

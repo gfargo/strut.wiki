@@ -55,6 +55,29 @@ strut my-stack deploy --env prod --standard      # force in-place, overrides con
 
 Default for a project: set `DEPLOY_MODE=blue-green` in `strut.conf`. Rollback uses a fast state-file flip instead of an image restore. See [[Blue-Green Deploy]] for proxy-hook examples, compose-file requirements, and failure modes.
 
+## Deploy Health Gate (since v0.42.0)
+
+After `docker compose up -d`, strut polls container health before printing the success banner. A crash-looping or unhealthy stack now fails the deploy instead of silently succeeding.
+
+**How it works:** The deploy polls containers every 3 seconds, checking that all are `running` and passing Docker health checks (or have no healthcheck). Three consecutive healthy polls are required. On timeout or restart detection, the deploy fails with `reason=health_gate_failed`, fires the `on_health_fail` hook, and sends a `deploy.failed` notification.
+
+**Environment variables:**
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `DEPLOY_HEALTH_TIMEOUT` | `60` | Seconds to wait for containers to become healthy |
+| `DEPLOY_SKIP_HEALTH_GATE` | `false` | Set to `true` or `1` to skip the gate entirely |
+
+**CLI flag:**
+
+```bash
+strut my-stack deploy --env prod --skip-health-gate   # skip for one-shot/migration stacks
+```
+
+**When to skip:** Stacks with intentionally short-lived containers (one-shot migrations, seed scripts) that exit after `up -d`. These would fail the gate because no containers remain running.
+
+**Performance:** Most healthy stacks pass in ~9s (3 polls × 3s), much faster than the old fixed 60s wait.
+
 ## Service Profiles
 
 ```bash
