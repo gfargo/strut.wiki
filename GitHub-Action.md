@@ -32,17 +32,19 @@ The workflow must `actions/checkout` before the strut action so `strut.conf` and
 |-------|----------|---------|-------------|
 | `stack` | ✓ | — | Stack name (subdirectory under `stacks/`) |
 | `command` | | `deploy` | strut command — see [Command semantics](#command-semantics) |
-| `env` | | `prod` | Environment name — resolves to `.<env>.env` in the project root |
-| `host` | ✓ | — | VPS hostname or IP (`VPS_HOST`) — use a secret |
-| `ssh-key` | ✓ | — | Private SSH key contents (`VPS_SSH_KEY`) — use a secret |
-| `ssh-port` | | `22` | SSH port on the VPS (`VPS_PORT`) |
-| `user` | | `ubuntu` | SSH user on the VPS (`VPS_USER`) |
-| `deploy-dir` | | `/home/<user>/strut` | Deployment directory on the VPS (`VPS_DEPLOY_DIR`) |
+| `env` | | — | Environment name — resolves to `.<env>.env` in the project root. Empty uses `.env` |
+| `ssh-key` | ✓ | — | Private SSH key contents (`VPS_SSH_KEY`) — always pass via a secret |
+| `host` | | — | VPS hostname or IP (`VPS_HOST`). Optional if your repo's topology already resolves the stack to a host |
+| `user` | | — | SSH user on the VPS (`VPS_USER`) |
+| `port` | | `22` | SSH port on the VPS (`VPS_PORT`) |
+| `known-hosts` | | — | `known_hosts` entries for the VPS. If empty, the host key is fetched via `ssh-keyscan` |
 | `services` | | — | Services profile passed as `--services <profile>` |
 | `strict` | | `false` | Pass `--strict` — treat migration failures as fatal |
 | `dry-run` | | `false` | Pass `--dry-run` — print the plan without making changes |
-| `version` | | `v0.28.0` | strut tag to install — pin to a release tag for reproducible deploys |
-| `env-vars` | | — | Extra `KEY=VALUE` pairs, one per line (e.g. `GH_PAT`, registry tokens) |
+| `args` | | — | Extra raw arguments appended to the strut command |
+| `env-file` | | — | Full contents of the `.<env>.env` file — always pass via a secret |
+| `strut-version` | | `latest` | strut version to install: `latest`, `main`, or `vX.Y.Z` |
+| `working-directory` | | `.` | Project root containing `strut.conf` and `stacks/` |
 
 ---
 
@@ -100,11 +102,10 @@ jobs:
           env: prod
           host: ${{ secrets.STRUT_HOST }}
           ssh-key: ${{ secrets.STRUT_SSH_KEY }}
-          version: v0.28.0          # pin to a specific strut release
+          strut-version: v0.45.0    # pin to a specific strut release
           strict: true              # fail on migration errors
           dry-run: ${{ github.event.inputs.dry-run || 'false' }}
-          env-vars: |
-            GH_PAT=${{ secrets.GH_PAT }}
+          env-file: ${{ secrets.STRUT_PROD_ENV }}
 ```
 
 > **Note:** `strut health` runs against the runner's local Docker daemon, not the VPS. It cannot verify stack health on a hosted runner. To check the VPS after deploying, use your own smoke-test step (e.g. `curl` the health endpoint) or run `strut <stack> status` over SSH.
@@ -124,7 +125,7 @@ jobs:
 
 ### Security warning: `command: ship`
 
-`ship` runs `git add -A` on the runner before pushing. The action writes a `.<env>.env` file (containing `VPS_HOST` and any `env-vars`) to the repository root. **If your repo does not gitignore `*.env`, this file will be committed and pushed, leaking secrets.**
+`ship` runs `git add -A` on the runner before pushing. The action writes a `.<env>.env` file (containing `VPS_HOST` and your `env-file` contents) to the repository root. **If your repo does not gitignore `*.env`, this file will be committed and pushed, leaking secrets.**
 
 Before using `command: ship`:
 1. Add `*.env` (or `.prod.env`, `.staging.env`, etc.) to your repo's `.gitignore`.
@@ -136,12 +137,12 @@ For hosted CI, **`deploy` is the safe default** — it does not run any `git` co
 
 ## Pinning the strut version
 
-Use the `version` input to pin to a specific release tag, ensuring reproducible deploys:
+Use the `strut-version` input to pin to a specific release tag, ensuring reproducible deploys:
 
 ```yaml
 - uses: gfargo/strut-action@v1
   with:
-    version: v0.28.0
+    strut-version: v0.45.0
     # ...
 ```
 
@@ -151,18 +152,25 @@ The action installs strut at that tag and logs the version to the action output.
 
 ## Passing extra secrets (registry tokens, etc.)
 
-The `env-vars` input accepts newline-separated `KEY=VALUE` pairs written to the env file before the strut command runs:
+The `env-file` input takes the **entire** contents of the env file, written to `.<env>.env` before the strut command runs. Store the whole file as one secret:
 
 ```yaml
 - uses: gfargo/strut-action@v1
   with:
-    env-vars: |
-      GH_PAT=${{ secrets.GH_PAT }}
-      REGISTRY_TOKEN=${{ secrets.REGISTRY_TOKEN }}
+    env-file: ${{ secrets.STRUT_PROD_ENV }}
     # ...
 ```
 
-These are written to the `.prod.env` file (or whichever `env` you chose) and never echoed to the action log.
+Where `STRUT_PROD_ENV` holds the file verbatim:
+
+```
+GH_PAT=ghp_…
+REGISTRY_TOKEN=…
+```
+
+The file is written with `600` permissions and never echoed to the action log.
+
+> This input takes a whole file, not a list of `KEY=VALUE` additions. Connection values (`host`, `user`, `port`) are merged in separately by the action, so you do not need to repeat them here.
 
 ---
 
@@ -189,7 +197,7 @@ The runner must have `strut.conf` at the repo root. Ensure `actions/checkout` ru
 The `stack` input must match a directory under `stacks/` in your repository.
 
 **Deploy hangs or fails on SSH**
-Verify `STRUT_HOST` resolves, port `22` (or your `ssh-port`) is open, and the public key matching `STRUT_SSH_KEY` is in `~/.ssh/authorized_keys` on the VPS.
+Verify `STRUT_HOST` resolves, port `22` (or your `port`) is open, and the public key matching `STRUT_SSH_KEY` is in `~/.ssh/authorized_keys` on the VPS.
 
 **`deploy` deployed nothing, but the job passed**
 The stack resolved to no VPS, so the deploy fell back to the runner's own Docker daemon. The action passes `--require-remote` to turn this into a hard failure — if you invoke strut directly in a `run:` step, pass it yourself. Check that the stack is mapped under `[stacks]` in `strut.conf` or that `VPS_HOST` is set for the environment.
