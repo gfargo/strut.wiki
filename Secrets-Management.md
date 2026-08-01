@@ -236,7 +236,7 @@ strut my-app secrets push --env prod
 strut my-app secrets lock --env prod
 
 # 6. Deploy
-strut my-app release --env prod
+strut my-app deploy --env prod
 ```
 
 ## File Resolution

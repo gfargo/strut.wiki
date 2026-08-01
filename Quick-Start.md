@@ -55,10 +55,10 @@ nano stacks/my-app/docker-compose.yml
 
 ```bash
 # Preview what will happen
-strut my-app release --env prod --dry-run
+strut my-app deploy --env prod --dry-run
 
-# Full VPS release (update repo + deploy + verify health)
-strut my-app release --env prod
+# Deploy (syncs repo + migrates + deploys + verifies health on the VPS)
+strut my-app deploy --env prod
 ```
 
 ## 5. Verify

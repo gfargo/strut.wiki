@@ -107,5 +107,5 @@ strut harbor provision --verify
 
 # 5. Continue with strut setup
 strut harbor remote:init --env prod
-strut my-app release --env prod
+strut my-app deploy --env prod
 ```

@@ -6,7 +6,7 @@ Deploy a strut-managed Docker stack to a VPS from GitHub Actions in one step.
 - uses: gfargo/strut-action@v1
   with:
     stack: my-app
-    command: release
+    command: deploy
     env: prod
     host: ${{ secrets.STRUT_HOST }}
     ssh-key: ${{ secrets.STRUT_SSH_KEY }}
@@ -31,7 +31,7 @@ The workflow must `actions/checkout` before the strut action so `strut.conf` and
 | Input | Required | Default | Description |
 |-------|----------|---------|-------------|
 | `stack` | ✓ | — | Stack name (subdirectory under `stacks/`) |
-| `command` | | `release` | strut command — see [Command semantics](#command-semantics) |
+| `command` | | `deploy` | strut command — see [Command semantics](#command-semantics) |
 | `env` | | `prod` | Environment name — resolves to `.<env>.env` in the project root |
 | `host` | ✓ | — | VPS hostname or IP (`VPS_HOST`) — use a secret |
 | `ssh-key` | ✓ | — | Private SSH key contents (`VPS_SSH_KEY`) — use a secret |
@@ -96,7 +96,7 @@ jobs:
       - uses: gfargo/strut-action@v1
         with:
           stack: my-app
-          command: release
+          command: deploy
           env: prod
           host: ${{ secrets.STRUT_HOST }}
           ssh-key: ${{ secrets.STRUT_SSH_KEY }}
@@ -107,7 +107,7 @@ jobs:
             GH_PAT=${{ secrets.GH_PAT }}
 ```
 
-> **Note:** `strut health` runs against the runner's local Docker daemon, not the VPS. It cannot verify stack health on a hosted runner. To check the VPS after release, use your own smoke-test step (e.g. `curl` the health endpoint) or run `strut <stack> status` over SSH.
+> **Note:** `strut health` runs against the runner's local Docker daemon, not the VPS. It cannot verify stack health on a hosted runner. To check the VPS after deploying, use your own smoke-test step (e.g. `curl` the health endpoint) or run `strut <stack> status` over SSH.
 
 ---
 
@@ -115,12 +115,12 @@ jobs:
 
 | Command | Runs where | Use case |
 |---------|-----------|---------|
-| `release` | Runner (SSH to VPS) | **Primary CI command.** Runs update → migrate → deploy → verify on the VPS over SSH. |
-| `ship` | Runner (git + SSH to VPS) | Like `release` but also commits and pushes from the runner. Needs `contents: write` permission and full checkout. **See security warning below.** Prefer `release` in most CI pipelines. |
+| `deploy` | Runner (SSH to VPS) | **Primary CI command.** Runs sync → migrate → deploy → verify on the VPS the stack maps to. The action adds `--require-remote`, so a stack that resolves to no VPS fails loudly instead of deploying to the runner. |
+| `release` | Runner (SSH to VPS) | Alias for `deploy`. Accepted so existing workflows keep working. |
+| `ship` | Runner (git + SSH to VPS) | Like `deploy` but also commits and pushes from the runner. Needs `contents: write` permission and full checkout. **See security warning below.** Prefer `deploy` in most CI pipelines. |
 | `health` | **Runner's local Docker** | Checks `docker compose ps` on the runner — **not the VPS**. Not useful on a hosted runner (Docker is empty). Omit from hosted CI; use a smoke-test curl or SSH step instead. |
-| `deploy` | **VPS only** | Starts containers locally. Has an interactive prompt when `VPS_HOST` is set, which **will hang a hosted runner**. Only use with a self-hosted runner that is the VPS itself. |
 
-> **Rule of thumb:** use `release` from a hosted runner. Use `deploy` or `health` only on a self-hosted runner running on the VPS itself.
+> **Rule of thumb:** use `deploy` from a hosted runner. Use `health` only on a self-hosted runner running on the VPS itself.
 
 ### Security warning: `command: ship`
 
@@ -130,7 +130,7 @@ Before using `command: ship`:
 1. Add `*.env` (or `.prod.env`, `.staging.env`, etc.) to your repo's `.gitignore`.
 2. Confirm the gitignore is committed before the workflow runs.
 
-For hosted CI, **`release` is the safe default** — it does not run any `git` commands on the runner.
+For hosted CI, **`deploy` is the safe default** — it does not run any `git` commands on the runner.
 
 ---
 
@@ -188,8 +188,8 @@ The runner must have `strut.conf` at the repo root. Ensure `actions/checkout` ru
 **`Stack not found`**
 The `stack` input must match a directory under `stacks/` in your repository.
 
-**Release hangs or fails on SSH**
+**Deploy hangs or fails on SSH**
 Verify `STRUT_HOST` resolves, port `22` (or your `ssh-port`) is open, and the public key matching `STRUT_SSH_KEY` is in `~/.ssh/authorized_keys` on the VPS.
 
-**`deploy` hangs in CI**
-Use `release` instead. The `deploy` command has an interactive prompt when run from a hosted runner with `VPS_HOST` set. See [Command semantics](#command-semantics).
+**`deploy` deployed nothing, but the job passed**
+The stack resolved to no VPS, so the deploy fell back to the runner's own Docker daemon. The action passes `--require-remote` to turn this into a hard failure — if you invoke strut directly in a `run:` step, pass it yourself. Check that the stack is mapped under `[stacks]` in `strut.conf` or that `VPS_HOST` is set for the environment.

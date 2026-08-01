@@ -120,7 +120,7 @@ PRUNE_PROTECT_ROLLBACK_IMAGES=true  # Opt out with false
 
 ```bash
 # Deploy new version
-strut my-stack release --env prod
+strut my-stack deploy --env prod
 
 # Something is broken — check logs
 strut my-stack logs api --env prod --follow
@@ -129,10 +129,10 @@ strut my-stack logs api --env prod --follow
 strut my-stack rollback --env prod
 
 # Investigate the issue, fix, and redeploy
-strut my-stack release --env prod
+strut my-stack deploy --env prod
 ```
 
 ## Related
 
-- [[Deployment]] — deploy and release commands
+- [[Deployment]] — the deploy command and its pipeline flags
 - [[Configuration]] — strut.conf settings

@@ -1,32 +1,81 @@
 # Deployment
 
-Deploy and manage Docker stacks on VPS infrastructure. strut supports local deploys, full VPS release pipelines, dry-run previews, service profiles, and one-command rollback.
+Deploy and manage Docker stacks on VPS infrastructure. strut supports dry-run previews, service profiles, blue-green releases, and one-command rollback.
 
 ## Quick Deploy
 
 ```bash
-strut my-stack release --env prod --dry-run   # Preview
-strut my-stack release --env prod             # Full release
+strut my-stack deploy --env prod --dry-run   # Preview
+strut my-stack deploy --env prod             # Deploy
 ```
 
-`release` is the recommended production workflow. It runs on the VPS via SSH and automatically: updates the repo → runs migrations → deploys containers → verifies health.
+There is one deploy command, and it goes wherever the stack lives. If the stack maps to a VPS, `deploy` runs the full pipeline on that host over SSH: sync the repo → run migrations → pull images → restart services → verify health → roll back if unhealthy. If the stack has no VPS, the same command deploys against your local Docker daemon.
 
-## Local vs VPS Execution
+You never pick the target by choosing a command name — the stack's topology already knows it. See [[Multi-Host Topology]] for how a stack resolves to a host.
 
-| Command | Runs Where | What It Does |
-|---------|-----------|--------------|
-| `deploy` | Local (or VPS if SSH'd in) | Pull images, start containers |
-| `release` | VPS via SSH | Full release pipeline |
-| `update` | VPS via SSH | Sync strut repo only (no container restart) |
-| `stop` | Local or VPS | Stop containers |
+## Where a Deploy Lands
+
+| Situation | What `deploy` does |
+|-----------|--------------------|
+| Stack maps to a VPS | Full pipeline on that VPS, over SSH |
+| Stack has no VPS mapping | Local Docker daemon |
+| You're already on the VPS | Local Docker daemon (no SSH round trip) |
+| `--local` passed | Local Docker daemon, always |
+| `--require-remote` passed | Fails rather than ever going local |
+
+Related commands:
+
+| Command | What It Does |
+|---------|--------------|
+| `release` | Alias for `deploy --require-remote` — see below |
+| `update` | Sync the repo on the VPS only, restart nothing |
+| `stop` | Stop containers |
+
+### `release` is an alias
+
+`release` used to be the separate verb for "deploy to the VPS", while `deploy` always meant "deploy right here". That split was the single most common source of mistakes with strut: the two read like alternatives, but `release` was actually the orchestrator and `deploy` was the primitive it SSHed in to run.
+
+Now that `deploy` resolves its own target, `release` is exactly `deploy --require-remote`, and it remains as a permanently-supported alias. **Existing scripts, runbooks, and CI jobs keep working unchanged** — there is no deprecation warning and no removal planned. New docs and examples use `deploy`.
+
+### `--require-remote`
+
+Use this anywhere a local deploy could never be what you meant — CI runners, automation, agent tooling:
+
+```bash
+strut my-stack deploy --env prod --require-remote
+```
+
+Without it, a stack whose `VPS_HOST` fails to resolve falls back to the local Docker daemon and exits 0 — on a CI runner that's a successful-looking no-op that deployed nothing. With it, that case is a hard error. The [[GitHub Action]] and the [[MCP Server]] both pass it automatically.
+
+## Controlling the Pipeline
+
+Skip individual steps when you don't need them:
+
+```bash
+strut my-stack deploy --env prod --no-sync      # Don't git-sync; deploy the code already on the host
+strut my-stack deploy --env prod --no-migrate   # Skip the migration steps
+strut my-stack deploy --env prod --no-rollback  # Don't auto-roll-back on health failure
+strut my-stack deploy --env prod --backup-first # Back up databases before deploying
+strut my-stack deploy --env prod --strict       # Halt the deploy if a migration fails
+```
+
+`--no-sync` is the one to reach for when you've changed an env var or image tag and want to restart the stack without shipping new code.
+
+To deploy against your local Docker daemon even though the stack maps to a VPS:
+
+```bash
+strut my-stack deploy --env prod --local
+```
+
+(`--force-local` is the older spelling and still works.)
 
 ## Manual Deploy Steps
 
-If you need more control than `release` provides:
+If you want to drive the steps yourself:
 
 ```bash
 strut my-stack update --env prod              # Sync strut repo on VPS
-strut my-stack deploy --env prod              # Deploy containers
+strut my-stack deploy --env prod --no-sync    # Deploy the code now on the host
 strut my-stack health --env prod --json       # Verify
 ```
 
@@ -101,7 +150,6 @@ strut my-stack stop --env prod --dry-run      # Preview what would stop
 All destructive operations support `--dry-run`:
 
 ```bash
-strut my-stack release --env prod --dry-run
 strut my-stack deploy --env prod --dry-run
 strut my-stack stop --env prod --dry-run
 strut my-stack backup postgres --env prod --dry-run
@@ -132,7 +180,7 @@ This shows the execution plan without making any changes.
    ```
 5. Deploy:
    ```bash
-   strut my-stack release --env prod
+   strut my-stack deploy --env prod
    ```
 
 ## Post-Deploy Verification
@@ -178,7 +226,7 @@ PRE_DEPLOY_HOOKS=true       # Run custom hooks (default: true)
 
 ## Deploy Concurrency Locks
 
-Since v0.13.0, `deploy` and `release` acquire a local lock under `~/.strut/locks/<stack>-<env>.lock.d/` (and a remote lock under `<deploy_dir>/.strut-locks/` when `VPS_HOST` is set) so two concurrent deploys can't race.
+Since v0.13.0, `deploy` acquires a local lock under `~/.strut/locks/<stack>-<env>.lock.d/` (and a remote lock under `<deploy_dir>/.strut-locks/` when `VPS_HOST` is set) so two concurrent deploys can't race.
 
 ```bash
 strut my-stack lock status --env prod
@@ -230,7 +278,7 @@ strut my-stack migrate neo4j --down 1 --env prod      # Rollback one
 
 1. Always `--dry-run` first for destructive commands
 2. Backup before major changes: `strut my-stack backup all --env prod`
-3. Use `release` for VPS deployments (runs remotely), not `deploy` (runs locally)
+3. Use `--no-sync` when you're changing config, not code — it skips the git sync and just restarts
 4. Keep `services.conf` up to date — it drives health checks
 5. Use `required_vars` to catch missing env vars before deploy
 

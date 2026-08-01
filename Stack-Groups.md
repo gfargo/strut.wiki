@@ -54,7 +54,7 @@ Exit code: `0` if every stack succeeded, `1` if any failed.
 
 ```bash
 strut group vps-1 deploy --env prod
-strut group vps-1 release --env prod
+strut group vps-1 deploy --env prod
 ```
 
 ### Backup all postgres stacks at once
@@ -95,5 +95,5 @@ strut group vps-1 logs --follow --service api --since 10m
 
 ## Related
 
-- [[Deployment]] — per-stack deploy / release
+- [[Deployment]] — per-stack deploy
 - [[CLI Reference]] — full command list

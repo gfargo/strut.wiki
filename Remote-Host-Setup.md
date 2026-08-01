@@ -1,17 +1,17 @@
 # Remote Host Setup
 
-Guide to bootstrapping strut on a remote VPS so that `release`, `update`, and other remote commands work correctly.
+Guide to bootstrapping strut on a remote VPS so that `deploy`, `update`, and other remote commands work correctly.
 
-## What `release` expects on the VPS
+## What `deploy` expects on the VPS
 
-When you run `strut my-stack release --env prod`, strut SSHes into the VPS and expects:
+When you run `strut my-stack deploy --env prod`, strut SSHes into the VPS and expects:
 
 1. **The project repository** cloned at `VPS_DEPLOY_DIR` (default: `/home/$VPS_USER/strut`)
 2. **The `strut` CLI** executable at `$VPS_DEPLOY_DIR/strut`
 3. **An env file** (e.g. `.prod.env`) in the deploy directory with production secrets
 4. **Docker + Docker Compose** installed and accessible to `VPS_USER`
 
-If any of these are missing, `release` will fail. The `remote:init` command automates steps 1–2.
+If any of these are missing, the deploy will fail. The `remote:init` command automates steps 1–2.
 
 ## Using `remote:init`
 

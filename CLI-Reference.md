@@ -68,7 +68,7 @@ All require: `strut <stack> <command> [--env <name>]`
 
 | Command | Description |
 |---------|-------------|
-| `release [--services <profile>]` | Full VPS release: update repo → migrate → deploy → verify |
+| `release [...]` | Alias for `deploy --require-remote`, kept for existing scripts |
 | `deploy [--services <profile>] [--pull-only] [--skip-validation] [--skip-health-gate] [--force-unlock] [--no-lock] [--blue-green\|--standard] [--force-local]` | Deploy stack containers (concurrency-locked since v0.13.0; blue-green since v0.20.0; health-gated since v0.42.0) |
 | `rebuild [--no-cache] [--pull]` | Build images on target + deploy (since v0.22.0) |
 | `ship [--message <msg>] [-m <msg>] [--no-commit] [--no-push] [--no-cache]` | Commit, push, and rebuild on remote in one step (since v0.22.0) |
@@ -268,11 +268,11 @@ Providers are configured in `notifications.conf` at the project root. See [[Noti
 ## Examples
 
 ```bash
-# Full production release (recommended)
-strut my-app release --env prod
+# Deploy to wherever the stack lives
+strut my-app deploy --env prod
 
 # Preview before deploying
-strut my-app release --env prod --dry-run
+strut my-app deploy --env prod --dry-run
 
 # Deploy with all services
 strut my-app deploy --env prod --services full

@@ -59,7 +59,7 @@ strut my-stack keys db:rotate postgres --env prod
 strut my-stack keys db:rotate neo4j --env prod
 
 # Redeploy immediately (services need new passwords)
-strut my-stack release --env prod
+strut my-stack deploy --env prod
 strut my-stack health --env prod
 ```
 
@@ -230,7 +230,7 @@ Audit log: `stacks/<stack>/keys/key-audit.log`
 ```bash
 strut my-stack logs --tail 100 --env prod
 # Most common: services didn't pick up new DB password → redeploy
-strut my-stack release --env prod
+strut my-stack deploy --env prod
 ```
 
 ### SSH Key Not Working
@@ -246,5 +246,5 @@ ssh -i ~/.ssh/strut-<stack>-vps ubuntu@<VPS_HOST> "echo ok"
 # Restore from backup
 ls .env.backup-*
 cp .env.backup-YYYYMMDD-HHMMSS .prod.env
-strut my-stack release --env prod
+strut my-stack deploy --env prod
 ```

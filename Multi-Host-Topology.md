@@ -27,12 +27,12 @@ monitoring = pi-ops
 
 ## How it works
 
-When you run `strut plane release --env prod`:
+When you run `strut plane deploy --env prod`:
 
 1. strut looks up `plane` in the `[stacks]` section → finds `compass`
 2. Looks up `compass` in the `[hosts]` section → gets `gfargo@compass.local:22 ~/.ssh/id_rsa`
 3. Exports `VPS_HOST=compass.local`, `VPS_USER=gfargo`, `VPS_PORT=22`, `VPS_SSH_KEY=~/.ssh/id_rsa`
-4. The release proceeds targeting that host
+4. The deploy proceeds targeting that host
 
 **Env file values always take precedence.** If your `.prod.env` sets `VPS_HOST`, that overrides the topology. This means topology provides defaults, and env files can override per-environment.
 

@@ -34,8 +34,8 @@ strut fires these events from the command handlers:
 
 | Event | When |
 |-------|------|
-| `deploy.success` | Deploy / release completed |
-| `deploy.fail` | Deploy / release failed |
+| `deploy.success` | Deploy completed |
+| `deploy.fail` | Deploy failed |
 | `backup.success` | Any `backup <type>` succeeded |
 | `backup.fail` | Backup failed |
 | `health.fail` | A health check reported a failure |

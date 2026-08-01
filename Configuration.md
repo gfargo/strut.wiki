@@ -40,7 +40,7 @@ BLUE_GREEN_DRAIN=60
 # Blue-green: optional hook file defining bluegreen_proxy_swap()
 # BLUE_GREEN_PROXY_HOOK=/path/to/hooks/bluegreen_proxy_swap.sh
 
-# Banner text in deploy/release output
+# Banner text in deploy output
 BANNER_TEXT=my-project
 
 # Re-apply sql/init/*.sql on every deploy (default: false, since v0.29.0)

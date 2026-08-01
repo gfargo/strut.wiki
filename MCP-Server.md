@@ -82,7 +82,7 @@ Every tool operates on the current project (wherever the MCP client's working di
 
 | Tool | Description | Required args |
 |------|-------------|----------------|
-| `strut_deploy` | Deploy/release a stack to VPS | `stack` (`env` optional, default `prod`) |
+| `strut_deploy` | Deploy a stack to its VPS (runs `deploy --require-remote`, so it never falls back to a local deploy) | `stack` (`env` optional, default `prod`) |
 | `strut_backup` | Create a backup for a stack | `stack` (`target` optional, default `all` — one of `postgres`, `neo4j`, `mysql`, `sqlite`, `all`) |
 | `strut_stop` | Stop containers for a stack | `stack` |
 | `strut_sync` | Bring a host checkout in sync with origin | `host` (topology alias) |

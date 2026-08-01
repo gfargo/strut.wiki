@@ -23,7 +23,7 @@ Generic, installable CLI tool for managing Docker stacks on VPS infrastructure. 
 - [[MCP Server]] — Expose strut as MCP tools for AI agents (since v0.33.0)
 
 ### Operations
-- [[Deployment]] — Deploy, release, stop, update, diff, concurrency locks
+- [[Deployment]] — Deploy, stop, update, diff, concurrency locks
 - [[Ship and Rebuild]] — Commit/push/rebuild in one command; image builds on remote (since v0.22.0)
 - [[Blue-Green Deploy]] — Zero-downtime deploys with health-gated proxy swap (since v0.20.0)
 - [[Deploy Rollback]] — Automatic pre-deploy snapshots, one-command rollback, snapshot diff

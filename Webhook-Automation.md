@@ -28,7 +28,7 @@ strut webhook poll [--interval <sec>] [--branch <name>] [--stack <name>] [--once
 | `--stack <name>` | all stacks | Restrict to a single stack |
 | `--once` | — | Run a single check-and-deploy cycle, then exit — for cron instead of a long-running loop |
 
-Each cycle: fetches `origin`, diffs the new commits' changed files against the last-deployed SHA (tracked in `.webhook-last-sha`), maps those file paths to affected stacks, pulls the changes locally, then runs the normal release pipeline for each affected stack.
+Each cycle: fetches `origin`, diffs the new commits' changed files against the last-deployed SHA (tracked in `.webhook-last-sha`), maps those file paths to affected stacks, pulls the changes locally, then runs the normal deploy pipeline for each affected stack.
 
 ```bash
 # Cron: check every 5 minutes
@@ -86,6 +86,6 @@ Both ultimately call the same underlying poll-and-deploy logic — `serve` just 
 
 ## Related
 
-- [[Deployment]] — the release pipeline both modes trigger
+- [[Deployment]] — the deploy pipeline both modes trigger
 - [[Lifecycle Hooks]] — `pre_deploy`/`post_deploy` hooks still fire for webhook-triggered deploys
 - [[Secrets Management]] — safe handling for `WEBHOOK_SECRET`

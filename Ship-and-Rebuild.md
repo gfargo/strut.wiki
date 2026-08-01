@@ -36,7 +36,7 @@ strut my-app ship --env prod --dry-run
 ### When to Use
 
 - Rapid iteration on remote-only services (not buildable locally)
-- Quick fixes that don't need a full `release` pipeline
+- Quick fixes that don't need a full `deploy` pipeline
 - When you want commit + deploy as one atomic action
 
 ## Rebuild
@@ -70,12 +70,12 @@ strut my-app rebuild --env prod --dry-run
 | Command | Where It Runs | Git Flow | Builds? | Migrations? |
 |---------|--------------|----------|---------|-------------|
 | `ship` | VPS (via SSH) | commit + push + pull | Yes (rebuild) | No |
-| `release` | VPS (via SSH) | pull only | No (pulls images) | Yes |
-| `deploy` | Local (or VPS if SSH'd in) | None | No (pulls images) | No |
+| `deploy` | Wherever the stack lives | pull only | No (pulls images) | Yes |
+| `deploy --no-sync` | Wherever the stack lives | None | No (pulls images) | Yes |
 | `rebuild` | VPS (via SSH) | None | Yes (docker build) | No |
 
 Choose:
-- **`release`** for production deploys with migrations and health gates
+- **`deploy`** for production deploys with migrations and health gates
 - **`ship`** for quick iterative deploys of source-built services
 - **`rebuild`** when you just need to rebuild images (no git flow)
 - **`deploy`** for simple image-pull deploys
